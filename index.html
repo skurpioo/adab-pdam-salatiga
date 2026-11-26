@@ -72,6 +72,10 @@ button{cursor:pointer;touch-action:manipulation}
 .edge{display:none;position:fixed;left:0;right:0;height:12px;z-index:11;pointer-events:none}
 #edgeTop{top:0}#edgeBot{bottom:0}
 .iosweb .edge{display:block}
+/* beri jarak supaya strip warna tidak menutupi tombol */
+.iosweb #app{padding-top:18px;padding-bottom:16px}
+.iosweb .atop,.iosweb .thead{top:18px}
+.iosweb .abot{bottom:18px}
 /* dibuka dari ikon layar utama: isi seluruh layar sampai ke tepi */
 html.app,html.app body{height:100vh}
 html.app #app{height:100vh}
@@ -1784,8 +1788,28 @@ const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform===
 const standalone=navigator.standalone===true||matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches;
 if(standalone)document.documentElement.classList.add('app');
 // warna bar Safari/HP disamakan dengan tepi gambar yang sedang tampil
+// rata-rata warna satu baris canvas (y = jarak dari atas dalam px CSS)
+function rowColor(cv,y){
+  try{
+    const k=cv.height/(cv.clientHeight||cv.height),row=Math.max(0,Math.min(cv.height-1,Math.round(y*k)));
+    const d=cv.getContext('2d').getImageData(0,row,cv.width,1).data;
+    let r=0,g=0,b=0,n=0;for(let i=0;i<d.length;i+=16)if(d[i+3]>200){r+=d[i];g+=d[i+1];b+=d[i+2];n++}
+    return n?[r/n,g/n,b/n]:null;
+  }catch(e){return null}
+}
+const rgb=c=>`rgb(${c.map(Math.round)})`;
+let lastEdges='';
 function paintEdges(){
-  const [top,bot]=!$('apel').hidden?['#58b7f5','#6f9a57']:!$('title').hidden?['#5f7a66','#4784d6']:['#a8dcfc','#8b8d93'];
+  let top='#a8dcfc',bot='#8b8d93';
+  if(!$('apel').hidden){
+    // ikut warna langit & tanah yang sedang tampil (berubah sesuai cuaca dan kamera)
+    const cv=$('apelCv'),t=rowColor(cv,13),b=rowColor(cv,cv.clientHeight-13);
+    top=t?rgb(t):'#97a9c2';bot=b?rgb(b):'#a9adb2';
+  }else if(!$('title').hidden){
+    const t=rowColor($('titleCv'),13);
+    top=t?rgb(t.map((v,i)=>v*.58+[20,48,92][i]*.42)):'#5f7a66';bot='#4784d6';
+  }
+  if(top+bot===lastEdges)return;lastEdges=top+bot;
   $('edgeTop').style.background=top;$('edgeBot').style.background=bot;
   document.documentElement.style.background=document.body.style.background=bot;
   document.querySelector('meta[name=theme-color]').content=top;
@@ -1813,6 +1837,7 @@ function enterFromTitle(){
 }
 
 load();renderMain();showTitle();paintEdges();
+if(isIOS&&!standalone)setInterval(paintEdges,250);
 // ganti hari saat halaman dibiarkan terbuka
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!rolling)renderMain()});
 </script>
