@@ -372,6 +372,10 @@ html.app #jj{bottom:auto;height:100vh}
 #jjOnAct{position:fixed;z-index:4;left:50%;transform:translateX(-50%);bottom:calc(max(10px,env(safe-area-inset-bottom)) + 92px);display:flex;flex-direction:column;align-items:center;gap:5px}
 #jjOnAct button{white-space:nowrap;border:3px solid var(--navy);border-radius:14px;background:#17a34a;color:#fff;font:900 .78rem Nunito,sans-serif;padding:8px 13px}
 #jjAjak[hidden],#jjOnAct[hidden]{display:none}
+#jjSesi{position:fixed;z-index:16;left:50%;transform:translateX(-50%);top:22%;display:flex;flex-direction:column;align-items:center;gap:8px;width:max-content;max-width:min(380px,92vw);background:#fff;border:4px solid var(--navy);border-radius:18px;padding:10px 14px;font-weight:900;font-size:.8rem;text-align:center;color:var(--ink);box-shadow:0 8px 22px #0005}
+#jjSesi[hidden]{display:none}
+#jjSesi .jjrow{flex-wrap:wrap;justify-content:center}
+#jjSesi .btn{font-size:.85rem;padding:7px 16px}
 #jjOnShot{position:fixed;z-index:8;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:#0b1730e6;padding:16px;color:#fff;font-weight:800;font-size:.72rem;box-sizing:border-box}
 #jjOnShot img{max-width:100%;max-height:70vh;border:4px solid #fff;border-radius:12px;-webkit-touch-callout:default}
 #jjOnShot a{text-decoration:none;background:var(--gold);color:var(--navy);border-radius:10px;padding:7px 12px;font-weight:900}
@@ -736,6 +740,7 @@ body.titled #app{display:none}
   </div>
   <div id="jjOnWatch" hidden><b id="jjOnWatchName"></b><span id="jjOnWatchScore"></span><div class="jjrow"><button type="button" class="small" onclick="ONLINE.datangi()">🧭 Datangi</button><button type="button" class="small warn" onclick="ONLINE.selesaiNonton()">✕ Berhenti nonton</button></div></div>
   <div id="jjAjak" hidden role="alertdialog" aria-live="assertive"></div>
+  <div id="jjSesi" hidden role="alertdialog" aria-live="assertive"></div>
   <div id="jjOnAct" hidden></div>
   <div id="jjOnFoto" hidden><b id="jjOnFotoText"></b><button type="button" class="small" id="jjOnFotoJoin" onclick="ONLINE.ikutFoto()">🙋 Ikut foto</button></div>
   <div id="jjOnShot" hidden><img id="jjOnImg" alt="Foto bareng"><small>Di iPhone: tahan fotonya untuk menyimpan</small><div class="jjrow"><a class="small" id="jjOnSave" download="foto-bareng-ngaglik.jpg">⬇️ Simpan</a><button type="button" class="small warn" onclick="ONLINE.tutupFoto()">✕ Tutup</button></div></div>
@@ -759,9 +764,9 @@ body.titled #app{display:none}
       <div id="jjQuestBox" hidden><span id="jjGoal"></span><span id="jjNote"></span><span><span id="jjTime"></span> · <span id="jjHeat"></span></span><button class="small" id="jjHintBtn" onclick="JJ.hint()">💡 Petunjuk</button></div>
     </div>
     <div class="jjright">
-      <div class="jjrow"><button class="small" onclick="ATUR.open()" aria-label="Pengaturan">⚙️</button><button class="small" onclick="JJ.toggleMap()" aria-label="Peta">🗺</button><button class="small warn" onclick="JJ.exit()">✕ Keluar</button></div>
+      <div class="jjrow"><button class="small" onclick="ATUR.open()" aria-label="Pengaturan">⚙️</button><button class="small" onclick="JJ.petaKecil()" aria-label="Peta kecil" id="jjPetaBtn">🗺</button><button class="small warn" onclick="JJ.exit()">✕ Keluar</button></div>
       <div id="jjOnBar" class="jjrow" hidden><button type="button" class="small" onclick="ONLINE.buka('orang')" aria-label="Pemain">👥 <b id="jjOnCount">1</b></button><button type="button" class="small" onclick="ONLINE.buka('chat')" aria-label="Chat">💬<i id="jjOnBadge" hidden></i></button><button type="button" class="small" onclick="ONLINE.ajakFoto()" aria-label="Foto bareng">📸</button></div>
-      <canvas id="jjMap"></canvas>
+      <canvas id="jjMap" hidden></canvas>
       <div id="jjChat" hidden><b id="jjChatName"></b><span id="jjChatThem"></span><span id="jjChatMine" hidden></span><div id="jjChatBtns"></div></div>
   <div id="jjRace" hidden><div id="jjRaceTop"><small>🔴 Kamu · 🔵 <span id="jjRaceFoe"></span> 🏁</small><div id="jjRaceBar"><i id="jjRaceDot"></i><i id="jjRaceMe"></i></div><div id="jjRaceQueue"></div><div id="jjRaceMsg"></div></div>
     <div id="jjRaceEnd" hidden><div id="jjRaceResult"></div><button type="button" class="small" onclick="LOMBA.again()">🔁 Tanding lagi</button><button type="button" class="small warn" onclick="LOMBA.stop()">✕ Selesai</button></div>
@@ -6319,7 +6324,7 @@ const MUSIK=(()=>{
 /* ================= PENGATURAN TOMBOL ================= */
 const ATUR=(()=>{
   const KEY='adab-pdam-kontrol';
-  const BASE={sfx:true,sfxVol:.8,talk:true,music:true,vol:.5,stick:'ikut',side:'kiri',size:1,alpha:1,sens:1,pos:{tegak:{},datar:{}},off:{}};
+  const BASE={sfx:true,sfxVol:.8,talk:true,music:true,vol:.5,stick:'ikut',side:'kiri',size:1,alpha:1,sens:1,grafik:typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches?'hemat':'halus',pos:{tegak:{},datar:{}},off:{}};
   const LIST=[['jjStick','🕹️ Joystick'],['jjHorn','📢 Klakson'],['jjHit','👊 Pukul'],['jjKick','🦵 Tendang'],['jjJump','⤴️ Lompat'],['jjRide','🛵 Naik'],['jjSpray','💦 Semprot'],['jjGold','🟨 Tombol aksi'],['jjMap','🗺 Peta']];
   let S=JSON.parse(JSON.stringify(BASE)),last='';
   const el=id=>document.getElementById(id);
@@ -6374,6 +6379,7 @@ const ATUR=(()=>{
     const p=el('jjSet');p.hidden=false;const top=p.scrollTop;p.textContent='';
     const h=document.createElement('b');h.textContent='⚙️ Pengaturan';
     p.append(h,
+      row('🔋 Grafik',choice('grafik',[['hemat','Hemat (tidak cepat panas)'],['halus','Halus']])),
       row('🎵 Musik',choice('music',[[true,'Hidup'],[false,'Mati']])),
       row('🔊 Volume',slider('vol',0,1)),
       row('🔔 Efek suara',choice('sfx',[[true,'Hidup'],[false,'Mati']])),
@@ -7397,6 +7403,7 @@ const LOMBA=(()=>{
     if(BOR.active){c.flash('Selesaikan atau hentikan misi pompa dulu');return}
     const list=c.npcs().filter(n=>!n.riding).map(n=>[n.name,()=>askLevel(n.name)]);
     list.unshift(['🎲 Acak',()=>askLevel(pick(c.npcs()).name)]);
+    list.unshift(...AJAK.menuTempat('duelLari',BACK));
     WARGA.panel('🏁 Duel lari 1 lawan 1 · pilih lawan',list,BACK,4.5);
   }
   function askLevel(name){
@@ -7495,6 +7502,7 @@ const LOMBA=(()=>{
   const again=()=>{if(daring){AJAK.duelLagi();return}const name=foe&&foe.name,lv=level;stop();if(name)begin(name,lv)};
   // duel lari melawan pemain lain
   function beginOnline(name,bawah){if(stage)return false;begin(name,'sedang',{name,bawah});return!!stage}
+  const dekat=(x,y,z)=>y<.5&&Math.hypot(x-PILE.x,z-PILE.z)<5;
   const putuskan=(who,waktu)=>{if(stage==='lari')finish(who,waktu)};
   function reset(){stop()}
 
@@ -7566,7 +7574,7 @@ const LOMBA=(()=>{
     x.fillStyle='#14161a';x.fillRect(X(PILE.x)-3,Z(PILE.z)-3,6,6);x.fillStyle='#fff';x.fillRect(X(PILE.x)-3,Z(PILE.z)-3,3,3);x.fillRect(X(PILE.x),Z(PILE.z),3,3);
     if(stage){x.strokeStyle='#e23b2e';x.lineWidth=1.5;x.beginPath();x.moveTo(X(START),Z(mid_z()));x.lineTo(X(FINISH),Z(mid_z()));x.stroke()}
   }
-  return{create,reset,stop,again,step,player,act,option,map,press,begin,beginOnline,putuskan,get jam(){return clock},PILE,START,FINISH,
+  return{create,reset,stop,again,step,player,act,option,map,press,begin,dekat,beginOnline,putuskan,get jam(){return clock},PILE,START,FINISH,
     get active(){return !!stage},get stage(){return stage},get winner(){return winner},get next(){return queue[0]},get foe(){return foe},get speed(){return speed}};
 })();
 /* ================= DART OUTDOOR DI PENAMPUNGAN (lempar dari sudut pandang pemain) ================= */
@@ -7575,7 +7583,7 @@ const DART=(()=>{
   const H=1.5,Z=-12.8,BX=-26.8,LINE=-24.2,CY=H+1.5,R=.45;
   const ORDER=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];
   const LEVEL={santai:['🙂 Santai',.26,20],sedang:['😤 Sedang',.17,35],jago:['🔥 Jago',.1,60]};
-  let K,scene,c,gear,hand,ring,stuck=[],state=null,mode='bebas',level='sedang',foe=null,rec=null,round=1,left=3,score=[0,0],turn=[0,0],fly=null,t=0,wait=0,drag=null,back=null,msg='',msgT=0,shown='';
+  let K,scene,c,gear,hand,ring,stuck=[],state=null,mode='bebas',level='sedang',foe=null,rec=null,round=1,left=3,score=[0,0],turn=[0,0],fly=null,t=0,wait=0,drag=null,back=null,msg='',msgT=0,shown='',daring=false,dulu=0,ku=0,dia=0;
   const el=id=>document.getElementById(id);
   const rand=(a,b)=>a+Math.random()*(b-a);
   const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -7672,21 +7680,22 @@ const DART=(()=>{
         list.unshift(['🎲 Acak',()=>askLevel(pick(c.npcs()).name,here)]);
         WARGA.panel('🎯 Pilih lawan dart',list,here,3);
       }],
+      ...AJAK.menuTempat('duelDart',here),
     ],here,3);
   }
   function askLevel(name,here){
     WARGA.panel(`🎯 Lawan ${name} · tingkat?`,Object.entries(LEVEL).map(([k,[label,,prize]])=>[`${label} · ${prize}🪙`,()=>{WARGA.close();SINE.main('dart',`Lawan ${name} · ${label}`,()=>begin('duel',name,k),name)}]),here,3);
   }
-  function begin(how,name,lv){
+  function begin(how,name,lv,online){
     if(state)return;
+    daring=!!online;dulu=online&&online.kedua?1:0;ku=0;dia=0;
     mode=how;level=lv||'sedang';
     const P=c.P;TUGAS.stop();BOR.stop();CHAT.close();HEWAN.drop();
     back={x:P.x,y:P.y,z:P.z,face:P.face};
     Object.assign(P,{x:LINE+.45,y:H,z:Z,face:-Math.PI/2,amp:0,jump:null,atk:null,stun:0,sit:null});
     gear.visible=true;foe=null;
     if(mode==='duel'){
-      foe=c.npcs().find(n=>n.name===name)||c.npcs()[0];
-      rec=c.take(foe);
+      if(daring)foe=online.lawan;else{foe=c.npcs().find(n=>n.name===name)||c.npcs()[0];rec=c.take(foe)}
       Object.assign(foe,{x:LINE-1.25,y:H,z:Z+.9,face:-Math.PI/2+.25});
       foe.lomba={mode:'dart',throw:0,act:(n,dt)=>{
         n.holder.position.set(n.x,H,n.z);n.holder.rotation.y=n.face;n.r.root.rotation.x=0;
@@ -7697,6 +7706,7 @@ const DART=(()=>{
     c.clearArea(BX-.5,LINE+2,Z-1.2,Z+1.6,foe);
     round=1;score=[0,0];turn=[0,0];left=3;state='siap';t=0;fly=null;drag=null;shown='';
     clearDarts();
+    if(daring){foe.holder.position.set(foe.x,H,foe.z);foe.holder.rotation.y=foe.face;if(dulu===1){state='lawan';wait=1.2}}
     el('jj').classList.add('lomba');el('jjDart').hidden=false;el('jjDartEnd').hidden=true;el('jjDartPad').hidden=false;
     say(matchMedia('(pointer:coarse)').matches?'Geser dari anak panah ke atas untuk melempar':'Seret mouse ke atas lalu lepas',3.5);
     SUARA.play('klik');paint();
@@ -7712,6 +7722,7 @@ const DART=(()=>{
     let bx=sx+dx*1.8+gauss()*.018,by=sy+gauss()*.018;
     if(dy)by+=(Math.min(dy,.8)-.32)*1.8;
     if(speed<.6)by-=(0.6-speed)*1.3; // geseran terlalu pelan: jatuh
+    if(daring){bx=Math.round(bx*1000)/1000;by=Math.round(by*1000)/1000;AJAK.pilih(ku++,`${bx};${by}`)}
     shoot(0,bx,by,hand.position.clone());
     state='terbang';left--;SUARA.play('ayun');
   }
@@ -7749,16 +7760,28 @@ const DART=(()=>{
     if(state==='jeda')state='siap';
     else if(state==='ganti'){
       if(mode==='bebas'){say(`Satu ronde: ${turn[0]} poin`,2);turn[0]=0;left=3;round++;clearDarts();state='siap';return}
-      clearDarts();state='lawan';left=3;turn[1]=0;wait=1;say(`Giliran ${foe.name}`,1.2);
+      if(dulu===0)giliran(1);else akhirRonde();
     }else if(state==='lawan'){
-      const [,sig]=LEVEL[level],target=foe.hand||null;
+      let bx,by;
+      if(daring){ // tunggu lemparan asli dari lawan
+        const [a,b]=String(AJAK.tanganLawan(dia)).split(';').map(Number);
+        if(!isFinite(a)||!isFinite(b))return;
+        dia++;bx=a;by=b;
+      }else{const [,sig]=LEVEL[level];bx=gauss()*sig;by=gauss()*sig}
       foe.lomba.throw=.45;left--;state='terbang';
-      shoot(1,gauss()*sig,gauss()*sig,new THREE.Vector3(foe.x-.3,H+1.55,foe.z-.15));SUARA.play('ayun');
+      shoot(1,bx,by,new THREE.Vector3(foe.x-.3,H+1.55,foe.z-.15));SUARA.play('ayun');
     }else if(state==='ganti2'){
-      clearDarts();
-      if(round>=3&&score[0]!==score[1]){finish();return}
-      round++;turn=[0,0];left=3;state='siap';say(round>3?'Seri! Satu ronde penentuan':`Ronde ${round}`,1.6);
+      if(dulu===0)akhirRonde();else giliran(0);
     }
+  }
+  function giliran(who){
+    clearDarts();left=3;turn[who]=0;
+    if(who){state='lawan';wait=1;say(`Giliran ${foe.name}`,1.2)}else{state='siap';say('Giliranmu',1.4)}
+  }
+  function akhirRonde(){
+    clearDarts();
+    if(round>=3&&score[0]!==score[1]){finish();return}
+    round++;turn=[0,0];giliran(dulu);say(round>3?'Seri! Satu ronde penentuan':`Ronde ${round}`,1.6);
   }
   function finish(){
     state='selesai';
@@ -7774,7 +7797,9 @@ const DART=(()=>{
     if(rec){c.give(rec);rec=null}c.giveArea();foe=null;
     Object.assign(c.P,back);const me=c.me();if(me){me.holder.visible=true;me.holder.position.set(back.x,back.y,back.z)}
   }
-  const again=()=>{const how=mode,name=foe&&foe.name,lv=level;stop();begin(how,name,lv)};
+  const again=()=>{if(daring){AJAK.duelLagi();return}const how=mode,name=foe&&foe.name,lv=level;stop();begin(how,name,lv)};
+  // duel dart melawan pemain lain; yang mengajak melempar duluan
+  function beginOnline(lawan,kedua){if(state)return false;begin('duel',lawan.name,'sedang',{lawan,kedua});return!!state}
 
   function paint(){
     const head=mode==='duel'?`🔴 Kamu ${score[0]}  ·  🔵 ${foe.name} ${score[1]}`:`🎯 Total ${score[0]} poin`;
@@ -7793,6 +7818,7 @@ const DART=(()=>{
   function step(dt){
     t+=dt;msgT-=dt;
     if(!state)return;
+    if(daring&&foe.lomba)foe.lomba.act(foe,dt);
     if(fly){
       fly.t+=dt;const u=Math.min(1,fly.t/.42),d=fly.d;
       d.position.lerpVectors(fly.from,fly.to,u);d.position.y+=Math.sin(u*Math.PI)*.22;
@@ -7815,7 +7841,7 @@ const DART=(()=>{
     hand.position.copy(v);hand.rotation.set(Math.sin(t*2)*.06,.12,-.18);
   }
   const available=()=>{const P=c.P;return !state&&P.y>1&&P.x>-28.2&&P.x<-10.3&&P.z>-32&&P.z<-10.8};
-  return{create,menu,begin,stop,again,step,player,camera,holdDart,launch,available,scoreAt,
+  return{create,menu,begin,beginOnline,stop,again,step,player,camera,holdDart,launch,available,scoreAt,
     get active(){return !!state},get state(){return state},get score(){return score.slice()},get round(){return round},get left(){return left},get mode(){return mode},get sway(){return sway()}};
 })();
 /* ================= DUEL LAYANGAN 1 LAWAN 1 (batu gunting kertas) ================= */
@@ -7838,11 +7864,13 @@ const ADU=(()=>{
     const here={x:c.P.x,z:c.P.z};
     WARGA.panel('🪁 Layangan',[
       ['🪁 Main bebas (ajak sampai 5 teman)',()=>{WARGA.close();SINE.main('layang','Main bebas',()=>c.startKite())}],
+      ...AJAK.menuTempat('layang',here,'🤝 Ajak teman main bareng'),
       ['⚔️ Duel 1 lawan 1',()=>{
         const list=c.npcs().filter(n=>!n.riding&&!n.lomba&&n.state!=='jatuh').map(n=>[n.name,()=>{WARGA.close();duel(n.name)}]);
         list.unshift(['🎲 Acak',()=>{WARGA.close();duel(pick(c.npcs().filter(n=>!n.riding&&!n.lomba)).name)}]);
         WARGA.panel('🪁 Pilih lawan layangan',list,here,3);
       }],
+      ...AJAK.menuTempat('duelLayang',here),
     ],here,3);
   }
   const duel=who=>SINE.main('layang',`Duel lawan ${who}`,()=>begin(who),who);
@@ -7932,13 +7960,15 @@ const BASKET=(()=>{
     sedang:{label:'😤 Sedang',prize:40,spd:2.75,skill:.86,react:.55,steal:.1,block:.32},
     jago:{label:'🔥 Jago',prize:70,spd:3.15,skill:1.02,react:.3,steal:.17,block:.48}};
   const SPOTS=[[-38.4,-5.5],[-39.7,-8.8],[-39.7,-2.2],[-42.7,-9.4],[-42.7,-1.6],[-40.9,-5.5],[-41.6,-7.9],[-41.6,-3.1]];
-  let c,scene,court,ball,me=null,players=[],state=null,mode='bebas',level='sedang',score=[0,0],B={},charge=null,wait=0,nextTeam=0,msg='',msgT=0,call=0,holdGuard=false,holdId=null,saved=[],back=null,view=null,shownKey='',t=0,over=null,rest=0;
+  let c,scene,court,ball,me=null,players=[],state=null,mode='bebas',level='sedang',score=[0,0],B={},daring=false,tamu=null,kali=0,pemanggil=null,wait=0,nextTeam=0,msg='',msgT=0,call=0,holdGuard=false,holdId=null,saved=[],back=null,view=null,shownKey='',t=0,over=null,rest=0;
   const el=id=>document.getElementById(id);
   const rand=(a,b)=>a+Math.random()*(b-a);
   const pick=a=>a[Math.floor(Math.random()*a.length)];
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
   const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
   const toRim=o=>Math.hypot(o.x-RIM.x,o.z-RIM.z);
+  const manusia=p=>p===me||!!p.jauh;
+  const nama=p=>daring?p.nama:p===me?'Kamu':p.npc.name;
   const faceTo=(a,b)=>Math.atan2(b.x-a.x,b.z-a.z);
   const say=(text,dur=1.5)=>{msg=text;msgT=dur};
 
@@ -8013,6 +8043,7 @@ const BASKET=(()=>{
     const here={x:c.P.x,z:c.P.z};
     WARGA.panel('🏀 Basket',[
       ['🏀 Main bebas',()=>{WARGA.close();SINE.main('basket','Main bebas',()=>begin('bebas'))}],
+      ...BARENG.menu('basket',{lv:'sedang',t:'basket 3 on 3, satu tim'},here,'👥 Teman satu tim 3 on 3'),
       ['⚔️ Misi 3 on 3 (sampai 9 poin)',()=>WARGA.panel('🏀 3 on 3 · tingkat lawan?',Object.entries(LEVEL).map(([k,v])=>[`${v.label} · ${v.prize}🪙`,()=>{WARGA.close();SINE.main('basket',`3 on 3 · ${v.label}`,()=>begin('tiga',k))}]),here,4)],
     ],here,4);
   }
@@ -8021,10 +8052,11 @@ const BASKET=(()=>{
     m.rotation.x=-Math.PI/2;scene.add(m);return m;
   }
   function athlete(team,npc,index){
-    return{team,npc,index,x:TOP.x,z:TOP.z,face:-Math.PI/2,walk:0,amp:0,jump:0,anim:null,animT:0,stun:0,cool:0,think:1,spot:null,spotT:0,screen:0,burst:0,layup:null,mark:ringMark(team?'#ff4a3d':npc?'#ffd23f':'#ffffff',npc?.42:.5)};
+    return{team,npc,index,x:TOP.x,z:TOP.z,face:-Math.PI/2,walk:0,amp:0,jump:0,anim:null,animT:0,stun:0,cool:0,think:1,spot:null,spotT:0,screen:0,burst:0,layup:null,charge:null,jauh:null,uid:'',nama:'',mark:ringMark(team?'#ff4a3d':npc?'#ffd23f':'#ffffff',npc?.42:.5)};
   }
-  function begin(how,lv){
+  function begin(how,lv,teman){
     if(state)return;
+    daring=!!teman;tamu=null;kali=0;pemanggil=null;
     mode=how;level=lv||'sedang';
     const P=c.P;TUGAS.stop();BOR.stop();CHAT.close();HEWAN.drop();
     if(c.me())c.me().r.root.rotation.x=0;
@@ -8032,26 +8064,36 @@ const BASKET=(()=>{
     Object.assign(P,{y:0,amp:0,jump:null,atk:null,stun:0,sit:null});
     P.x=clamp(P.x,CT.x1+.8,CT.x2-.4);P.z=clamp(P.z,CT.z1+.4,CT.z2-.4);
     c.C.yaw=-Math.PI/2;
-    me=athlete(0,null,0);me.x=P.x;me.z=P.z;players=[me];saved=[];
+    me=athlete(0,null,0);me.x=P.x;me.z=P.z;me.nama=c.name();me.uid=daring?NET.uid:'';players=[me];saved=[];
     if(mode==='tiga'){
       const crew=c.npcs().filter(n=>!n.riding&&!n.lomba&&n.state!=='jatuh').sort(()=>Math.random()-.5).slice(0,5);
-      crew.forEach((n,i)=>{
-        const team=i<2?0:1,a=athlete(team,n,team?i-2:i+1);
-        saved.push(c.take(n));n.lomba={mode:'basket',act:(m,dt)=>draw(a,m,dt)};players.push(a);
-      });
+      const antre=(teman||[]).slice();
+      for(let i=0;i<5;i++){
+        const team=i<2?0:1,index=team?i-2:i+1,kawan=!team&&antre.shift();
+        if(kawan){const a=athlete(team,kawan.badan,index);a.jauh=a.uid=kawan.uid;a.nama=kawan.nama;a.mark.material.color.set('#38d96b');players.push(a)}
+        else komputer(team,crew[i],index);
+      }
       court.visible=true;
     }
-    c.clearArea(CT.x1-.5,CT.x2+1.2,CT.z1-.5,CT.z2+.5);
-    state='main';score=[0,0];charge=null;call=0;holdGuard=false;over=null;shownKey='';msgT=0;
+    siapkan();
+    state='main';score=[0,0];call=0;holdGuard=false;over=null;shownKey='';msgT=0;
     B={x:IDLE.x,y:.16,z:IDLE.z,holder:null,flight:null,loose:null,last:0};
-    ball.visible=true;c.world.parkTree.visible=false;el('jj').classList.add('basket');el('jjBall').hidden=false;el('jjBallEnd').hidden=true;el('jjBallPad').hidden=false;
+    layar();
     if(mode==='tiga'){possession(0);say('Tim kamu mulai. Pertama sampai 9 poin!',2.4)}
     else{give(me);say('Tahan TEMBAK, lepas saat bar di hijau',2.8)}
     SUARA.play('menang');paint();
   }
+  function komputer(team,n,index){
+    if(!n)return null;
+    const a=athlete(team,n,index);a.nama=n.name;saved.push(c.take(n));n.lomba={mode:'basket',act:(m,dt)=>draw(a,m,dt)};players.push(a);return a;
+  }
+  const siapkan=()=>c.clearArea(CT.x1-.5,CT.x2+1.2,CT.z1-.5,CT.z2+.5);
+  function layar(){
+    ball.visible=true;c.world.parkTree.visible=false;el('jj').classList.add('basket');el('jjBall').hidden=false;el('jjBallEnd').hidden=true;el('jjBallPad').hidden=false;
+  }
   function stop(){
     if(!state)return;
-    state=null;charge=null;court.visible=false;
+    state=null;court.visible=false;
     players.forEach(a=>{scene.remove(a.mark);a.mark.geometry.dispose()});
     players=[];saved.forEach(s=>c.give(s));saved=[];c.giveArea();
     ball.visible=false;holdId=null;c.world.parkTree.visible=true;
@@ -8059,11 +8101,18 @@ const BASKET=(()=>{
     const m=c.me();if(m){m.holder.position.y=0;m.r.root.rotation.x=0;c.pose(m.r,null)}
     if(view)Object.assign(c.C,view);
     c.P.y=0;
+    daring=false;tamu=null;
+    BARENG.selesai('basket');
   }
-  const again=()=>{const how=mode,lv=level;stop();begin(how,lv)};
+  const again=()=>{
+    if(!state)return;
+    if(tamu){say('Menunggu pengajak mulai lagi',2);return}
+    if(daring){score=[0,0];over=null;state='main';players.forEach(a=>{a.charge=null});possession(0);el('jjBallEnd').hidden=true;el('jjBallPad').hidden=false;shownKey='';say('Mulai lagi!',2);return}
+    const how=mode,lv=level;stop();begin(how,lv);
+  };
 
   /* ---------- penguasaan bola ---------- */
-  function give(a){B.holder=a;B.flight=null;B.loose=null;a.think=rand(.8,1.7)*(a.team?1+LEVEL[level].react*.4:1);a.held=0;charge=null}
+  function give(a){B.holder=a;B.flight=null;B.loose=null;a.think=rand(.8,1.7)*(a.team?1+LEVEL[level].react*.4:1);a.held=0;players.forEach(p=>{p.charge=null})}
   function possession(team){
     const att=players.filter(a=>a.team===team),def=players.filter(a=>a.team!==team);
     const first=att.find(a=>a===me)||att[0];
@@ -8071,15 +8120,15 @@ const BASKET=(()=>{
     const where=[[TOP.x,TOP.z],[-40,-8.6],[-40,-2.4]];
     order.forEach((a,i)=>{[a.x,a.z]=where[i];a.index=i;a.face=faceTo(a,RIM);a.layup=null;a.stun=0;a.screen=0;a.spot=null});
     def.forEach((a,i)=>{a.index=i;const m=order[i],dx=RIM.x-m.x,dz=RIM.z-m.z,l=Math.hypot(dx,dz);a.x=m.x+dx/l*1.1;a.z=m.z+dz/l*1.1;a.face=faceTo(a,m);a.layup=null;a.stun=0});
-    give(first);call=0;
+    give(first);call=0;kali++;
   }
   const holderTeam=()=>B.holder?B.holder.team:B.flight?B.flight.team:B.last;
 
   /* ---------- tombol: isinya tergantung keadaan ---------- */
-  function actions(){
-    if(state!=='main')return[];
-    if(B.holder===me){
-      const close=toRim(me)<2.7;
+  function actions(a=me){
+    if(state!=='main'||!a)return[];
+    if(B.holder===a){
+      const close=toRim(a)<2.7;
       return[['shoot','🎯','Tembak'],['pass','🤝','Oper'],['drive',close?'🔝':'⚡',close?'Lay up':'Drive'],mode==='tiga'?['screen','🧱','Minta screen']:['cross','↔️','Crossover'],...(mode==='tiga'?[['cross','↔️','Crossover']]:[])];
     }
     if(mode==='bebas')return[];
@@ -8090,42 +8139,62 @@ const BASKET=(()=>{
     const a=actions()[i];if(!down){release();return}
     if(a)act(a[0]);
   }
-  function release(){holdGuard=false;if(charge)shootNow()}
+  function release(){
+    holdGuard=false;
+    if(!me||!me.charge)return;
+    if(tamu){const v=me.charge.v;me.charge=null;me.jump=.6;me.anim='tembak';me.animT=.6;SUARA.play('ayun');tamu('lempar',v);return}
+    shootNow(me,me.charge.v);
+  }
   function act(kind){
     if(state!=='main'||!me)return;
-    const has=B.holder===me;
-    if(kind==='shoot'&&has&&!charge&&!me.layup){charge={v:0};me.face=faceTo(me,RIM)}
-    else if(kind==='pass'&&has&&!charge){
+    if(tamu){ // dijalankan di HP pengajak; di sini cukup gerakannya
+      const has=B.holder===me;
+      if(kind==='guard'){holdGuard=true;return}
+      if(kind==='shoot'){if(has&&!me.charge&&!me.layup){me.charge={v:0};me.face=faceTo(me,RIM)}return}
+      if(me.charge)return;
+      if(kind==='drive'&&has&&toRim(me)>=2.7&&me.cool<=0){me.burst=.9;me.cool=1.8;SUARA.play('ayun')}
+      else if(kind==='block'&&me.jump<=0){me.jump=.7;me.anim='tembak';me.animT=.7;SUARA.play('ayun')}
+      else if(kind==='pass'&&has){me.anim='oper';me.animT=.35}
+      else if(kind==='cross'&&has&&me.cool<=0){me.cool=1.4;const dx=RIM.x-me.x,dz=RIM.z-me.z,l=Math.hypot(dx,dz)||1,s=Math.random()<.5?1:-1;step_(me,-dz/l*s*.8,dx/l*s*.8)}
+      tamu(kind);return;
+    }
+    perintah(me,kind);
+  }
+  function perintah(a,kind){
+    if(state!=='main'||!a)return;
+    const has=B.holder===a;
+    if(kind==='shoot'&&has&&!a.charge&&!a.layup){a.charge={v:0};a.face=faceTo(a,RIM)}
+    else if(kind==='pass'&&has&&!a.charge){
       if(mode==='bebas'){ // latihan operan: bola memantul balik
-        B.holder=null;B.last=0;const a=me.face;
-        B.flight={kind:'solo',team:0,t:0,dur:.45,from:hand(me),to:{x:clamp(me.x+Math.sin(a)*2.6,CT.x1+.3,CT.x2),y:.2,z:clamp(me.z+Math.cos(a)*2.6,CT.z1+.2,CT.z2-.2)},arc:.2};
-        me.anim='oper';me.animT=.35;SUARA.play('ayun');
-      }else pass(me,bestMate(me,true));
+        B.holder=null;B.last=0;const f=a.face;
+        B.flight={kind:'solo',team:0,t:0,dur:.45,from:hand(a),to:{x:clamp(a.x+Math.sin(f)*2.6,CT.x1+.3,CT.x2),y:.2,z:clamp(a.z+Math.cos(f)*2.6,CT.z1+.2,CT.z2-.2)},arc:.2};
+        a.anim='oper';a.animT=.35;SUARA.play('ayun');
+      }else pass(a,bestMate(a,true));
     }
-    else if(kind==='drive'&&has&&!charge){
-      if(toRim(me)<2.7)layup(me);
-      else if(me.cool<=0){me.burst=.9;me.cool=1.8;say('⚡ Drive!',.7);SUARA.play('ayun')}
+    else if(kind==='drive'&&has&&!a.charge){
+      if(toRim(a)<2.7)layup(a);
+      else if(a.cool<=0){a.burst=.9;a.cool=1.8;say(`⚡ ${daring?nama(a)+' drive!':'Drive!'}`,.7);SUARA.play('ayun')}
     }
-    else if(kind==='cross'&&has&&me.cool<=0){
-      me.cool=1.4;const dx=RIM.x-me.x,dz=RIM.z-me.z,l=Math.hypot(dx,dz)||1,s=Math.random()<.5?1:-1;
-      step_(me,-dz/l*s*.8,dx/l*s*.8);
-      const d=players.find(p=>p.team===1&&dist(p,me)<1.7);
+    else if(kind==='cross'&&has&&a.cool<=0){
+      a.cool=1.4;const dx=RIM.x-a.x,dz=RIM.z-a.z,l=Math.hypot(dx,dz)||1,s=Math.random()<.5?1:-1;
+      if(!a.jauh)step_(a,-dz/l*s*.8,dx/l*s*.8);
+      const d=players.find(p=>p.team===1&&dist(p,a)<1.7);
       if(d&&Math.random()<.55){d.stun=.8;say('🌀 Lawan kecoh!')}else say('↔️ Crossover',.7);SUARA.play('ayun');
     }
     else if(kind==='screen'&&has){
-      const d=nearestOf(1,me),m=players.filter(p=>p.team===0&&p!==me).sort((a,b)=>dist(a,me)-dist(b,me))[0];
-      if(d&&m){m.screen=3;m.target=d;say(`🧱 ${m.npc.name}, pasang screen!`);bubble(m,'Siap, aku tutup!')}
+      const d=nearestOf(1,a),m=players.filter(p=>p.team===0&&!manusia(p)&&p!==a).sort((p,q)=>dist(p,a)-dist(q,a))[0];
+      if(d&&m){m.screen=3;m.target=d;m.untuk=a;say(`🧱 ${m.nama}, pasang screen!`);bubble(m,'Siap, aku tutup!')}
     }
-    else if(kind==='ask'&&B.holder&&B.holder.team===0&&B.holder!==me){call=1.6;say('🙋 Sini, oper!',.8)}
-    else if(kind==='setscreen'){me.screen=1.4;say('🧱 Screen terpasang',.9)}
-    else if(kind==='block'&&me.jump<=0){me.jump=.7;me.anim='tembak';me.animT=.7;SUARA.play('ayun');tryBlock(me,.75)}
-    else if(kind==='steal'&&me.cool<=0){
-      me.cool=1.1;me.anim='oper';me.animT=.35;
+    else if(kind==='ask'&&B.holder&&B.holder.team===0&&B.holder!==a){call=1.6;pemanggil=a;say(`🙋 ${daring?nama(a)+': sini':'Sini'}, oper!`,.8)}
+    else if(kind==='setscreen'){a.screen=1.4;say('🧱 Screen terpasang',.9)}
+    else if(kind==='block'&&a.jump<=0){a.jump=.7;a.anim='tembak';a.animT=.7;SUARA.play('ayun');tryBlock(a,.75)}
+    else if(kind==='steal'&&a.cool<=0){
+      a.cool=1.1;a.anim='oper';a.animT=.35;
       const h=B.holder;
-      if(h&&h.team===1&&dist(me,h)<1.35&&Math.random()<.34){give(me);say('👋 Bola kerebut!');SUARA.play('koin');wait=.7;nextTeam=0;state='ganti'}
-      else if(h&&h.team===1&&dist(me,h)<1.35)say('Hampir! Belum kena',.7);
+      if(h&&h.team===1&&dist(a,h)<(a.jauh?1.6:1.35)&&Math.random()<.34){give(a);say(daring?`👋 ${nama(a)} merebut bola!`:'👋 Bola kerebut!');SUARA.play('koin');wait=.7;nextTeam=0;state='ganti'}
+      else if(h&&h.team===1&&dist(a,h)<1.35)say('Hampir! Belum kena',.7);
     }
-    else if(kind==='guard')holdGuard=true;
+    else if(kind==='guard'&&a===me)holdGuard=true;
   }
   function bubble(a,text){if(a.npc){a.npc.say=text;a.npc.talk=1.6}}
   const nearestOf=(team,o)=>players.filter(p=>p.team===team&&p!==o).sort((a,b)=>dist(a,o)-dist(b,o))[0];
@@ -8140,17 +8209,17 @@ const BASKET=(()=>{
 
   function pass(a,to){
     if(!to||B.holder!==a)return;
-    a.face=faceTo(a,to);a.anim='oper';a.animT=.35;B.holder=null;B.last=a.team;charge=null;
+    a.face=faceTo(a,to);a.anim='oper';a.animT=.35;B.holder=null;B.last=a.team;a.charge=null;
     B.flight={kind:'pass',team:a.team,t:0,dur:Math.max(.25,dist(a,to)/9.5),from:hand(a),target:to,arc:.28,tried:[]};
     SUARA.play('ayun');
   }
-  function shootNow(){
-    const v=charge.v;charge=null;
-    if(B.holder!==me)return;
+  function shootNow(a,v){
+    a.charge=null;
+    if(B.holder!==a)return;
     const off=v<.66?.66-v:v>.86?v-.86:0;
     const q=off===0?1.55:off<.14?1.05:.5;
     say(off===0?'✨ Lepasan sempurna!':off<.14?'👍 Lepasan bagus':v<.66?'Terlalu cepat dilepas':'Kelamaan ditahan',1);
-    shot(me,q,off===0);
+    shot(a,q,off===0);
   }
   function chance(a,q){
     const d=toRim(a);
@@ -8171,14 +8240,14 @@ const BASKET=(()=>{
       to:make?{x:RIM.x,y:RIM.y+.06,z:RIM.z}:{x:RIM.x+Math.cos(ang)*.3,y:RIM.y+.1,z:RIM.z+Math.sin(ang)*.3},arc:.85+d*.17};
     SUARA.play('ayun');
     // lawan di dekatnya mencoba block
-    players.filter(p=>p.team!==a.team&&p!==me&&dist(p,a)<1.6&&p.stun<=0&&p.jump<=0).forEach(p=>{
+    players.filter(p=>p.team!==a.team&&!manusia(p)&&dist(p,a)<1.6&&p.stun<=0&&p.jump<=0).forEach(p=>{
       if(Math.random()<(p.team?LEVEL[level].block:.3)){p.jump=.7;p.anim='tembak';p.animT=.7;tryBlock(p,.5)}
     });
   }
   function layup(a){
     const dx=a.x-RIM.x,dz=a.z-RIM.z,l=Math.hypot(dx,dz)||1;
     a.layup={t:0,from:[a.x,a.z],to:[RIM.x+Math.max(.45,dx/l*.8),RIM.z+dz/l*.7]};a.face=faceTo(a,RIM);a.jump=.75;a.anim='tembak';a.animT=.75;
-    if(a===me)say('🔝 Lay up!',.8);SUARA.play('ayun');
+    if(manusia(a))say('🔝 Lay up!',.8);SUARA.play('ayun');
   }
   function finishLayup(a){
     a.layup=null;
@@ -8195,25 +8264,29 @@ const BASKET=(()=>{
     const f=B.flight;
     if(f&&f.kind==='shot'&&f.team!==p.team&&f.t<.3&&dist(p,f.shooter)<1.5&&Math.random()<prob){
       B.flight=null;B.loose={vx:rand(.5,2.2),vy:1.5,vz:rand(-2,2),t:0};B.x=f.from.x;B.y=2.3;B.z=f.from.z;
-      say(p===me?'🖐️ BLOCK! Mantap!':`🖐️ ${p.npc.name} nge-block!`);SUARA.play('jeglek');c.fx(B.x,B.y,B.z,'✋');
-    }else if(p===me&&B.holder&&B.holder.team!==0&&dist(p,B.holder)<1.5){
+      say(p===me&&!daring?'🖐️ BLOCK! Mantap!':`🖐️ ${nama(p)} nge-block!`);SUARA.play('jeglek');c.fx(B.x,B.y,B.z,'✋');
+    }else if(manusia(p)&&B.holder&&B.holder.team!==0&&dist(p,B.holder)<1.5){
       const h=B.holder;h.think=Math.max(h.think,.9); // penembak ragu
     }
   }
   function scored(f){
     if(mode==='tiga')score[f.team]+=f.pts;else score[0]+=f.pts;
-    const who=f.shooter===me?'Kamu':f.shooter.npc.name;
+    const who=nama(f.shooter);
     say(f.pts===3?`🔥 THREE POINT! ${who} +3`:`🏀 Masuk! ${who} +2`,1.6);SUARA.play(f.team===0?'menang':'koin');
     c.fx(RIM.x+.2,RIM.y,RIM.z,f.pts===3?'🔥':'🎉');
     B.x=RIM.x;B.y=RIM.y-.1;B.z=RIM.z;B.loose={vx:.35,vy:-1,vz:0,t:0,dead:mode==='tiga'};
     if(mode==='tiga'){
-      players.filter(p=>p.team===f.team&&p.npc).forEach(p=>bubble(p,pick(['Mantap!','Nice shot!','Lanjutkan!','Gaspol!'])));
+      players.filter(p=>p.team===f.team&&p.npc&&!p.jauh).forEach(p=>bubble(p,pick(['Mantap!','Nice shot!','Lanjutkan!','Gaspol!'])));
       if(score[f.team]>=GOAL)finish(f.team);
       else{state='ganti';wait=1.5;nextTeam=1-f.team}
     }
   }
   function finish(team){
-    state='selesai';over=team;const prize=LEVEL[level].prize;
+    state='selesai';over=team;
+    umumkan();
+  }
+  function umumkan(){
+    const team=over,prize=LEVEL[level].prize;
     if(team===0){WARGA.data.k+=prize;WARGA.save();SUARA.say('Selamat, timmu juara!','Pak ronde',1,true)}
     el('jjBallResult').textContent=team===0?`🏆 Timmu menang ${score[0]} - ${score[1]}! +${prize}🪙`:`😅 Lawan menang ${score[1]} - ${score[0]}. Balas lagi!`;
     el('jjBallPad').hidden=true;
@@ -8241,19 +8314,25 @@ const BASKET=(()=>{
     a.face=Math.atan2(dx,dz);
     return false;
   }
+  // teman dari HP lain: posisinya kiriman (diabaikan sampai ia tahu bola sudah diatur ulang)
+  function ikuti(a,dt){
+    const p=a.kiriman;if(!p||p[4]!==kali||a.layup)return;
+    const k=Math.hypot(p[0]-a.x,p[1]-a.z)>4?1:Math.min(1,dt*10);
+    a.x+=(p[0]-a.x)*k;a.z+=(p[1]-a.z)*k;a.face=p[2];a.walk+=dt*10;a.amp+=(p[3]-a.amp)*Math.min(1,dt*8);
+  }
   function think(a,dt){
     const L=LEVEL[level],speed=(a.team?L.spd:2.8)*(a.stun>0?.15:1),h=B.holder;
     if(a.layup)return;
     // screen untuk teman
-    if(a.screen>0&&a.npc){const d=a.target;if(d){const o=B.holder||me,dx=o.x-d.x,dz=o.z-d.z,l=Math.hypot(dx,dz)||1;walk(a,d.x-dz/l*.6,d.z+dx/l*.6,3.6,dt,.15)}return}
+    if(a.screen>0&&a.npc){const d=a.target;if(d){const o=B.holder||a.untuk||me,dx=o.x-d.x,dz=o.z-d.z,l=Math.hypot(dx,dz)||1;walk(a,d.x-dz/l*.6,d.z+dx/l*.6,3.6,dt,.15)}return}
     if(B.loose&&!B.loose.dead){
-      const mates=players.filter(p=>p.team===a.team&&p!==me).sort((p,q)=>dist(p,B)-dist(q,B));
+      const mates=players.filter(p=>p.team===a.team&&!manusia(p)).sort((p,q)=>dist(p,B)-dist(q,B));
       if(mates[0]===a){walk(a,B.x,B.z,speed,dt,.2);return}
     }
     if(h===a){ // pegang bola
       a.think-=dt;a.held=(a.held||0)+dt;
       const open=openness(a),d=toRim(a);
-      if(a.team===0&&call>0&&mode==='tiga'){call=0;pass(a,me);return}
+      if(a.team===0&&call>0&&mode==='tiga'){call=0;pass(a,pemanggil&&players.includes(pemanggil)?pemanggil:me);return}
       if(a.think>0){
         // mencari celah ke arah ring
         if(!a.spot||a.spotT<=0){a.spot=pick(SPOTS);a.spotT=rand(.7,1.4)}
@@ -8263,7 +8342,8 @@ const BASKET=(()=>{
       if((open>1.35&&d<6&&Math.random()<.7)||a.held>6){a.face=faceTo(a,RIM);shot(a,a.team?L.skill:.9,false);return}
       const mate=bestMate(a);
       if(mate&&(openness(mate)>open||Math.random()<.35)){
-        pass(a,a.team===0&&Math.random()<.55&&openness(me)>.9?me:mate);return;
+        const kawan=a.team===0&&pick(players.filter(p=>p.team===0&&manusia(p)));
+        pass(a,kawan&&Math.random()<.55&&openness(kawan)>.9?kawan:mate);return;
       }
       a.think=rand(.5,1.1);a.spot=[RIM.x+1.4,RIM.z+rand(-1.6,1.6)];a.spotT=1;
       return;
@@ -8282,12 +8362,12 @@ const BASKET=(()=>{
       a.lag=a.lag||{x:a.x,z:a.z};
       const k=Math.min(1,dt/(a.team?L.react*.6:.2));a.lag.x+=(m.x+dx/l*Math.min(gap,l)-a.lag.x)*k;a.lag.z+=(m.z+dz/l*Math.min(gap,l)-a.lag.z)*k;
       walk(a,a.lag.x,a.lag.z,speed,dt,.1);a.face=faceTo(a,m);
-      if(B.holder===m&&dist(a,m)<1&&a.stun<=0&&Math.random()<dt*(a.team?L.steal:.08)){give(a);say(a.team?`${a.npc.name} merebut bola!`:`👋 ${a.npc.name} merebut bola!`);SUARA.play('jeglek');state='ganti';wait=.8;nextTeam=a.team}
+      if(B.holder===m&&dist(a,m)<1&&a.stun<=0&&Math.random()<dt*(a.team?L.steal:.08)){give(a);say(a.team?`${a.nama} merebut bola!`:`👋 ${a.nama} merebut bola!`);SUARA.play('jeglek');state='ganti';wait=.8;nextTeam=a.team}
     }
   }
   function control(dt){
     const P=c.P,joy=c.joy,keys=c.keys;
-    if(me.layup||charge||state!=='main'){me.amp+=(0-me.amp)*Math.min(1,dt*10);return}
+    if(me.layup||me.charge||state!=='main'){me.amp+=(0-me.amp)*Math.min(1,dt*10);return}
     let f=-joy.y,r=joy.x;
     if(keys.KeyW||keys.ArrowUp)f+=1;if(keys.KeyS||keys.ArrowDown)f-=1;
     if(keys.KeyD||keys.ArrowRight)r+=1;if(keys.KeyA||keys.ArrowLeft)r-=1;
@@ -8310,10 +8390,10 @@ const BASKET=(()=>{
     if(h){
       const hnd=hand(h),moving=h.amp>.15;
       let y=hnd.y;
-      if(charge&&h===me)y=1.55+charge.v*.5;
+      if(h.charge)y=1.55+h.charge.v*.5;
       else if(h.layup)y=2.2;
       else{y=.16+Math.abs(Math.sin(t*(moving?9:6.5)))*.85;if(y<.2&&!h.tapped){h.tapped=true;if(h===me)SUARA.play('klik')}else if(y>.5)h.tapped=false}
-      const side=charge||h.layup?0:.46; // digiring di samping badan supaya bolanya kelihatan
+      const side=h.charge||h.layup?0:.46; // digiring di samping badan supaya bolanya kelihatan
       B.x=hnd.x-Math.cos(h.face)*side;B.z=hnd.z+Math.sin(h.face)*side;B.y=y;
     }else if(B.flight){
       const f=B.flight;f.t+=dt;
@@ -8324,7 +8404,7 @@ const BASKET=(()=>{
         if(u>.2&&u<.85)for(const p of players){
           if(p.team===f.team||f.tried.includes(p)||Math.hypot(p.x-B.x,p.z-B.z)>.55)continue;
           f.tried.push(p);
-          if(Math.random()<(p===me?.55:p.team?LEVEL[level].steal*2.2:.25)){give(p);say(p===me?'✋ Operan kepotong olehmu!':`${p.npc.name} memotong operan!`);SUARA.play('jeglek');state='ganti';wait=.8;nextTeam=p.team;return}
+          if(Math.random()<(manusia(p)?.55:p.team?LEVEL[level].steal*2.2:.25)){give(p);say(p===me&&!daring?'✋ Operan kepotong olehmu!':`${nama(p)} memotong operan!`);SUARA.play('jeglek');state='ganti';wait=.8;nextTeam=p.team;return}
         }
         if(u>=1)give(f.target);
       }else if(u>=1){
@@ -8343,11 +8423,11 @@ const BASKET=(()=>{
       if(B.x<CT.x1+.3){B.x=CT.x1+.3;l.vx=Math.abs(l.vx)}if(B.x>x2){B.x=x2;l.vx=-Math.abs(l.vx)}
       if(B.z<CT.z1+.1){B.z=CT.z1+.1;l.vz=Math.abs(l.vz)}if(B.z>CT.z2-.1){B.z=CT.z2-.1;l.vz=-Math.abs(l.vz)}
       if(!l.dead&&l.t>.25&&B.y<1.9&&state==='main'){
-        const got=players.filter(p=>p.stun<=0&&Math.hypot(p.x-B.x,p.z-B.z)<(p===me?.85:.6)).sort((a,b)=>dist(a,B)-dist(b,B))[0];
+        const got=players.filter(p=>p.stun<=0&&Math.hypot(p.x-B.x,p.z-B.z)<(manusia(p)?.85:.6)).sort((a,b)=>dist(a,B)-dist(b,B))[0];
         if(got){
           const turnover=mode==='tiga'&&got.team!==B.last;
           give(got);
-          if(turnover){say(got===me?'💪 Rebound kamu! Bola tim kita':got.team?'Rebound lawan':`💪 Rebound ${got.npc.name}`);state='ganti';wait=.8;nextTeam=got.team}
+          if(turnover){say(got===me&&!daring?'💪 Rebound kamu! Bola tim kita':got.team?'Rebound lawan':`💪 Rebound ${nama(got)}`);state='ganti';wait=.8;nextTeam=got.team}
         }
       }
       if(mode==='bebas'&&l.t>5)give(me);
@@ -8374,7 +8454,7 @@ const BASKET=(()=>{
     let pose=null;
     if(state==='selesai'&&over===a.team){c.pose(body.r,'joget',t+a.index);}
     else if(a.animT>0)pose=a.anim;
-    else if(charge&&a===me)pose='tembak';
+    else if(a.charge)pose='tembak';
     else if(B.holder===a)pose=a.amp>.1||t%2<1.4?'dribel':'pegang';
     else if(a.screen>0)pose='pegang';
     else if(mode==='tiga'&&holderTeam()!==a.team)pose='jaga';
@@ -8385,6 +8465,7 @@ const BASKET=(()=>{
   function step(dt){
     t+=dt;msgT-=dt;
     if(!state)return;
+    if(tamu){stepTamu(dt);return}
     call-=dt;
     for(const a of players){
       a.stun-=dt;a.cool-=dt;a.burst-=dt;a.screen-=dt;a.animT-=dt;if(a.jump>0)a.jump-=dt;
@@ -8393,9 +8474,11 @@ const BASKET=(()=>{
         a.x=l.from[0]+(l.to[0]-l.from[0])*u;a.z=l.from[1]+(l.to[1]-l.from[1])*u;
         if(u>=1)finishLayup(a);
       }
-      if(a!==me&&state==='main')think(a,dt);else if(a!==me)a.amp+=(0-a.amp)*Math.min(1,dt*8);
+      if(a.jauh){ikuti(a,dt);draw(a,a.npc,dt)}
+      else if(a!==me&&state==='main')think(a,dt);else if(a!==me)a.amp+=(0-a.amp)*Math.min(1,dt*8);
     }
-    if(charge){charge.v+=dt/.95;if(charge.v>=1){charge.v=1;shootNow()}}
+    for(const a of players)if(a.charge){a.charge.v+=dt/.95;if(a===me){if(a.charge.v>=1){a.charge.v=1;shootNow(a,1)}}else if(a.charge.v>=1.6)shootNow(a,1)}
+    // teman memegang tombol tembak: meternya jalan di HP-nya sendiri
     if(state==='ganti'&&(wait-=dt)<=0){state='main';possession(nextTeam);say(nextTeam===0?'Bola tim kita':'Bola lawan, jaga!',1.1)}
     ballStep(dt);
     paint();
@@ -8408,8 +8491,8 @@ const BASKET=(()=>{
     cam.lookAt(fx-2.2,tall?.9:1.2,fz);
   }
   function paint(){
-    const list=actions(),meter=el('jjBallMeter');
-    meter.hidden=!charge;if(charge)el('jjBallFill').style.height=charge.v*100+'%';
+    const list=actions(),meter=el('jjBallMeter'),ch=me&&me.charge;
+    meter.hidden=!ch;if(ch)el('jjBallFill').style.height=ch.v*100+'%';
     const head=mode==='tiga'?`🟡 Tim kamu ${score[0]}  —  ${score[1]} Lawan 🔴`:`🏀 Main bebas · ${score[0]} poin`;
     const line=msgT>0?msg:mode==='tiga'?(holderTeam()===0?'Menyerang':'Bertahan')+' · sampai '+GOAL:toRim(me)>=THREE_PT?'Daerah three point':B.holder===me?'':'Ambil bolanya';
     const key=head+'|'+line+'|'+list.map(a=>a[0]+a[2]).join();
@@ -8428,9 +8511,93 @@ const BASKET=(()=>{
       });
     }
   }
+  /* ---------- main bareng ---------- */
+  const diTempat=(x,y,z)=>y<.4&&x>-44.6&&x<-35&&z>-11&&z<-.4;
+  const mulaiBareng=(v,teman)=>begin('tiga',v.lv,teman);
+  const gerak=(uid,p)=>{const a=players.find(a=>a.jauh===uid);if(a&&Array.isArray(p)&&p.every(isFinite))a.kiriman=p};
+  function masukan(uid,k,d){
+    const a=players.find(a=>a.jauh===uid);if(!a)return;
+    if(k==='lempar'){if(B.holder===a&&state==='main')shootNow(a,clamp(+d||0,0,1))}
+    else if(k!=='shoot')perintah(a,k);
+  }
+  function keluar(uid){
+    const i=players.findIndex(a=>a.jauh===uid);if(i<0)return;
+    const a=players[i];players.splice(i,1);scene.remove(a.mark);a.mark.geometry.dispose();
+    const npc=c.npcs().find(n=>!n.riding&&!n.lomba&&n.state!=='jatuh');
+    const b=npc&&komputer(a.team,npc,a.index);
+    if(!b){c.flash(`${a.nama} keluar, permainan selesai`);stop();return}
+    b.x=a.x;b.z=a.z;if(B.holder===a)give(b);
+    if(B.flight&&(B.flight.target===a||B.flight.shooter===a)){if(B.flight.target===a)B.flight.target=b;else B.flight.shooter=b}
+    players.forEach(p=>{if(p.untuk===a)p.untuk=null});
+    say(`${a.nama} keluar, diganti ${b.nama}`,2.5);
+  }
+  const r2=v=>Math.round(v*100)/100;
+  const posisiKu=()=>me?[r2(me.x),r2(me.z),r2(me.face),r2(me.amp),kali]:0;
+  function foto(){
+    if(!state)return null;
+    return{lv:level,s:state,sc:score,ov:over,ms:msgT>0?msg:'',k:kali,B:[r2(B.x),r2(B.y),r2(B.z)],h:players.indexOf(B.holder),ht:holderTeam(),
+      p:players.map(a=>[a.team,a.index,a.uid||a.nama,r2(a.x),r2(a.z),r2(a.face),r2(a.amp),r2(Math.max(0,a.jump)),a.animT>0?a.anim:'',r2(Math.max(0,a.animT)),a.layup?1:0,a.charge?1:0,a.stun>0?r2(a.stun):0,a.screen>0?1:0])};
+  }
+  function cermin(v,f,uid,badan,kirim){
+    if(state||!f.p.some(q=>q[2]===uid))return;
+    daring=true;tamu=kirim;mode='tiga';level=f.lv;
+    const P=c.P;TUGAS.stop();BOR.stop();CHAT.close();HEWAN.drop();
+    if(c.me())c.me().r.root.rotation.x=0;
+    back={x:P.x,z:P.z,face:P.face};view={yaw:c.C.yaw,pitch:c.C.pitch,dist:c.C.dist};
+    Object.assign(P,{y:0,amp:0,jump:null,atk:null,stun:0,sit:null});c.C.yaw=-Math.PI/2;
+    saved=[];players=[];me=null;
+    for(const q of f.p){
+      const [tm,index,id]=q;let a;
+      if(id===uid){a=athlete(tm,null,index);me=a;a.nama=c.name()}
+      else if(badan[id]){a=athlete(tm,badan[id],index);a.nama=badan[id].name}
+      else{
+        const npc=c.npcs().find(n=>n.name===id&&!n.lomba&&!n.riding)||c.npcs().find(n=>!n.lomba&&!n.riding&&!f.p.some(o=>o[2]===n.name));
+        a=athlete(tm,npc,index);a.nama=id;
+        if(npc){saved.push(c.take(npc));npc.lomba={mode:'basket',act:(m,dt)=>draw(a,m,dt)}}
+      }
+      a.uid=id;a.x=q[3];a.z=q[4];a.face=q[5];players.push(a);
+    }
+    siapkan();
+    state='main';score=[0,0];over=null;holdGuard=false;call=0;shownKey='';msgT=0;kali=-1;
+    B={x:f.B[0],y:f.B[1],z:f.B[2],holder:null,flight:null,loose:null,last:0,ke:f.B};
+    layar();court.visible=true;terapkan(f);SUARA.play('menang');paint();
+  }
+  function terapkan(f){
+    if(!state||!tamu||!f)return;
+    const lama=state,pemegang=B.holder,baru=f.k!==kali;
+    state=f.s;score=f.sc;over=f.ov;kali=f.k;
+    if(f.ms&&f.ms!==msg){msg=f.ms;msgT=1.6;SUARA.play(/Masuk|THREE/.test(f.ms)?'menang':'klik')}
+    B.holder=players[f.h]||null;B.last=f.ht;B.ke=f.B;
+    if(pemegang!==B.holder&&me&&B.holder!==me)me.charge=null;
+    f.p.forEach((q,i)=>{
+      const a=players[i];if(!a)return;
+      a.tim=q;a.index=q[1];a.stun=q[12];a.layup=q[10]?(a.layup||{}):null;
+      if(a===me){if(baru){a.x=q[3];a.z=q[4];a.face=q[5];a.charge=null}return}
+      if(q[7]>.05&&a.jump<=0)a.jump=q[7];if(q[8]&&(a.anim!==q[8]||a.animT<=0)){a.anim=q[8];a.animT=q[9]}
+      a.charge=q[11]?(a.charge||{v:.5}):null;a.screen=q[13]?1:0;
+    });
+    if(state==='selesai'&&lama!=='selesai')umumkan();
+    else if(state!=='selesai'&&lama==='selesai'){el('jjBallEnd').hidden=true;el('jjBallPad').hidden=false;shownKey=''}
+  }
+  function stepTamu(dt){
+    for(const a of players){
+      a.cool-=dt;a.burst-=dt;a.animT-=dt;if(a.jump>0)a.jump-=dt;
+      const q=a.tim;if(!q)continue;
+      if(a!==me||a.layup){
+        const k=Math.hypot(q[3]-a.x,q[4]-a.z)>4?1:Math.min(1,dt*10);a.x+=(q[3]-a.x)*k;a.z+=(q[4]-a.z)*k;
+        a.face=q[5];a.amp+=(q[6]-a.amp)*Math.min(1,dt*8);a.walk+=dt*10;
+      }
+      if(a!==me&&a.npc&&a.npc.daring)draw(a,a.npc,dt);
+    }
+    if(me&&me.charge){me.charge.v+=dt/.95;if(me.charge.v>=1){me.charge.v=1;release()}}
+    if(B.holder)ballStep(dt);
+    else{const k=Math.min(1,dt*12);B.x+=(B.ke[0]-B.x)*k;B.y+=(B.ke[1]-B.y)*k;B.z+=(B.ke[2]-B.z)*k;ball.position.set(B.x,B.y,B.z);ball.rotation.z+=dt*5}
+    paint();
+  }
+
   function map(x,X,Z){x.fillStyle='#e0761f';x.beginPath();x.arc(X(RIM.x+.6),Z(RIM.z),3.2,0,7);x.fill()}
-  return{create,menu,begin,stop,again,step,player,camera,act,release,near,map,RIM,CT,
-    get active(){return !!state},get state(){return state},get mode(){return mode},get score(){return score.slice()},get ball(){return B},get players(){return players},get me(){return me},get charge(){return charge&&charge.v},get actions(){return actions().map(a=>a[0])},
+  return{create,menu,begin,stop,again,step,player,camera,act,release,near,map,RIM,CT,diTempat,mulaiBareng,gerak,masukan,keluar,posisi:posisiKu,foto,cermin,terapkan,
+    get active(){return !!state},get state(){return state},get mode(){return mode},get score(){return score.slice()},get ball(){return B},get players(){return players},get me(){return me},get charge(){return me&&me.charge&&me.charge.v},get actions(){return actions().map(a=>a[0])},
     _force:(team,n)=>{score[team]=n}};
 })();
 /* ================= VOLI: latihan sendiri, tanding 3 lawan 3 / 6 lawan 6, dan menonton ================= */
@@ -8441,7 +8608,7 @@ const VOLI=(()=>{
   const HADIAH={3:10,6:15};
   let c,scene,ball,shade,land,crowd=[],state=null,mode='bebas',size=3,players=[],me=null,coach=null,saved=[],back=null,view=null,
     B={x:X,y:.13,z:Z,vx:0,vy:0,vz:0,live:false,team:-1,touches:0,by:null,last:0,keras:false},H=null,score=[0,0],serving=0,wait=0,msg='',msgT=0,arm=null,cool=0,
-    t=0,streak=0,best=0,cheer=0,shownKey='',drill=null,scoreWin=0,lihat=null;
+    t=0,streak=0,best=0,cheer=0,shownKey='',drill=null,scoreWin=0,lihat=null,daring=false,tamu=null,hasil=0;
   const el=id=>document.getElementById(id);
   const rand=(a,b)=>a+Math.random()*(b-a);
   const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -8450,7 +8617,8 @@ const VOLI=(()=>{
   const dir=team=>team?-1:1;                       // arah menyerang di sumbu z
   const at=(team,a,d)=>[X-dir(team)*a,Z-dir(team)*d];
   const side=z=>z<Z?0:1;
-  const name=p=>p===me?'Kamu':p.npc.name;
+  const name=p=>daring?p.nama:p===me?'Kamu':p.npc.name;
+  const manusia=p=>p===me||!!p.jauh;
 
   function create(sc,ctx){
     c=ctx;scene=sc;
@@ -8494,13 +8662,16 @@ const VOLI=(()=>{
       ['⚔️ Tanding 3 lawan 3',()=>{WARGA.close();SINE.main('voli','Tanding 3 lawan 3',()=>begin('tanding',3))}],
       ['🔥 Tanding 6 lawan 6',()=>{WARGA.close();SINE.main('voli','Tanding 6 lawan 6',()=>begin('tanding',6))}],
       ['👀 Nonton pertandingan',()=>{WARGA.close();SINE.main('voli','Nonton pertandingan',()=>begin('nonton',6))}],
+      ...BARENG.menu('voli',{n:3,t:'voli 3 lawan 3, satu tim'},{x:c.P.x,z:c.P.z},'👥 Teman satu tim 3v3'),
+      ...BARENG.menu('voli',{n:6,t:'voli 6 lawan 6, satu tim'},{x:c.P.x,z:c.P.z},'👥 Teman satu tim 6v6'),
     ],{x:c.P.x,z:c.P.z},3);
   }
 
   /* ---------- mulai & selesai ---------- */
-  function athlete(team,npc,slot){return{team,npc,slot,x:X,z:Z,face:team?Math.PI:0,walk:0,amp:0,v:0,go:false,lari:false,tuju:null,jump:0,anim:null,animT:0,block:false,willBlock:false}}
-  function begin(how,n){
+  function athlete(team,npc,slot){return{team,npc,slot,x:X,z:Z,face:team?Math.PI:0,walk:0,amp:0,v:0,go:false,lari:false,tuju:null,jump:0,anim:null,animT:0,block:false,willBlock:false,jauh:null,arm:null,cool:0,uid:'',nama:''}}
+  function begin(how,n,teman){
     if(state)return;
+    daring=!!teman;tamu=null;
     mode=how;size=how==='bebas'?3:n||3;
     const P=c.P;TUGAS.stop();BOR.stop();CHAT.close();HEWAN.drop();
     if(c.me())c.me().r.root.rotation.x=0;
@@ -8508,25 +8679,37 @@ const VOLI=(()=>{
     c.C.yaw=0;
     const crew=c.npcs().filter(a=>!a.riding&&!a.lomba&&a.state!=='jatuh').sort((a,b)=>(!!a.seat-!!b.seat)||Math.random()-.5);
     saved=[];players=[];me=null;coach=null;lihat=null;
-    const join=(team,slot)=>{const npc=crew.shift();if(!npc)return null;const a=athlete(team,npc,slot);saved.push(c.take(npc));npc.lomba={mode:'voli',act:(m,dt)=>draw(a,m,dt)};players.push(a);return a};
+    const antre=(teman||[]).slice();
+    const join=(team,slot)=>{
+      const kawan=!team&&antre.shift();
+      if(kawan){const a=athlete(team,kawan.badan,slot);a.jauh=a.uid=kawan.uid;a.nama=kawan.nama;players.push(a);return a}
+      return komputer(team,slot,crew.shift());
+    };
     if(mode==='bebas'){
       me=athlete(0,null,0);players.push(me);[me.x,me.z]=at(0,0,4);
       coach=join(1,0);if(coach)[coach.x,coach.z]=at(1,0,5);
     }else{
       const mySlot=mode==='tanding'?0:-1;
       for(let team=0;team<2;team++)for(let s=0;s<size;s++){
-        if(team===0&&s===mySlot){me=athlete(0,null,s);players.push(me)}else join(team,s);
+        if(team===0&&s===mySlot){me=athlete(0,null,s);me.uid=daring?NET.uid:'';me.nama=c.name();players.push(me)}else join(team,s);
       }
       players.forEach(a=>{[a.x,a.z]=home(a)});
     }
     score=[0,0];serving=0;arm=null;cool=0;streak=0;best=0;cheer=0;shownKey=null;drill=null;msgT=0;H=null;
     state='siap';wait=1.2;B.live=false;
-    ball.visible=true;crowd.forEach(m=>m.visible=true);
-    el('jj').classList.add('basket');el('jjVoli').hidden=false;el('jjVoliEnd').hidden=true;el('jjVoliPad').hidden=false;
+    layar();
     if(mode==='bebas')say('Latihan bebas. Tekan Lempar, Servis, atau latihan smash/block',3.5);
     else if(mode==='nonton')say('Selamat menonton!',2.5);
-    else say(`${size} lawan ${size} sampai ${TARGET}. Kamu servis pertama!`,3);
+    else say(`${size} lawan ${size} sampai ${TARGET}. ${daring?me.nama:'Kamu'} servis pertama!`,3);
     SUARA.play('menang');paint();
+  }
+  function komputer(team,slot,npc){
+    if(!npc)return null;
+    const a=athlete(team,npc,slot);a.nama=npc.name;saved.push(c.take(npc));npc.lomba={mode:'voli',act:(m,dt)=>draw(a,m,dt)};players.push(a);return a;
+  }
+  function layar(){
+    ball.visible=true;crowd.forEach(m=>m.visible=true);
+    el('jj').classList.add('basket');el('jjVoli').hidden=false;el('jjVoliEnd').hidden=true;el('jjVoliPad').hidden=false;
   }
   function stop(){
     if(!state)return;
@@ -8537,15 +8720,25 @@ const VOLI=(()=>{
     me=null;
     Object.assign(c.P,{x:back.x,z:back.z,face:back.face,y:0,amp:0});Object.assign(c.C,view);
     el('jj').classList.remove('basket');el('jjVoli').hidden=true;
+    daring=false;tamu=null;
+    BARENG.selesai('voli');
   }
-  function again(){const m=mode,n=size,w=state;if(!w)return;stop();begin(m,n)}
+  function again(){
+    const m=mode,n=size;if(!state)return;
+    if(tamu){say('Menunggu pengajak mulai lagi',2);return}
+    if(daring){
+      score=[0,0];serving=0;state='siap';wait=1.2;B.live=false;H=null;cheer=0;players.forEach(a=>{a.arm=null});
+      el('jjVoliEnd').hidden=true;el('jjVoliPad').hidden=false;say('Mulai lagi!',2);return;
+    }
+    stop();begin(m,n);
+  }
 
   const slots=()=>POSISI[size];
   const home=a=>{if(mode==='bebas')return a===me?at(0,0,4):at(1,0,5);const [x,d]=slots()[a.slot];return at(a.team,x,d)};
   const team=n=>players.filter(a=>a.team===n);
   const server=()=>team(serving).find(a=>a.slot===0);
   const setter=n=>team(n).slice().sort((a,b)=>slots()[a.slot][1]-slots()[b.slot][1]||Math.abs(slots()[a.slot][0])-Math.abs(slots()[b.slot][0]))[0];
-  const servingNow=()=>state==='siap'&&(mode==='bebas'||(me&&server()===me));
+  const servingNow=(a=me)=>state==='siap'&&(mode==='bebas'||(!!a&&server()===a));
 
   /* ---------- fisika bola ---------- */
   function predict(h){
@@ -8575,7 +8768,7 @@ const VOLI=(()=>{
     B.touches++;B.by=p;B.last=p.team;
     const o=1-p.team,n=mode==='bebas'?(kind==='umpan'?2:1):B.touches,lat=aim?aim.a:null;
     p.anim=kind==='smash'?'vsmash':kind==='umpan'?'vumpan':'vbawah';p.animT=.45;p.face=p.team?Math.PI:0;
-    const wild=H&&H.p===p&&H.wild&&p!==me;
+    const wild=H&&H.p===p&&H.wild&&!manusia(p);
     const wasKeras=B.keras;B.keras=false;
     if(mode==='bebas'){
       streak++;best=Math.max(best,streak);
@@ -8584,7 +8777,7 @@ const VOLI=(()=>{
     if(wild){shot(B.x+rand(-5,5),.2,B.z+rand(-4,4),1.1,false);hitFx();say(`😖 ${name(p)} salah ambil`,1.2)}
     else if(kind==='smash'){
       const [x,z]=at(o,lat!==null?-lat*3.3:rand(-3.6,3.6),aim&&aim.d?aim.d:rand(2.6,7.8));
-      const high=B.y>2.45,miss=p!==me&&mode!=='bebas'&&Math.random()<.13;
+      const high=B.y>2.45,miss=!manusia(p)&&mode!=='bebas'&&Math.random()<.13;
       if(miss)shot(x+rand(-5,5),.13,z+dir(p.team)*rand(3,5),.7,false);else shot(x,.13,z,high?.5:.8);
       B.keras=true;hitFx(true);
       team(o).forEach(a=>{if(a.willBlock&&Math.random()<.65){a.jump=.75;a.block=true;a.anim='vblock';a.animT=.75}a.willBlock=false});
@@ -8600,8 +8793,9 @@ const VOLI=(()=>{
       if(p===me)say(wasKeras?'🛡️ Bola keras terselamatkan!':'🤲 Passing bagus',.9);
     }else if(n===2){
       const atk=team(p.team).filter(a=>a!==p&&a!==setter(p.team)&&slots()[a.slot][1]<3);
-      const target=atk.includes(me)&&Math.random()<.75?me:pick(atk.length?atk:team(p.team).filter(a=>a!==p));
-      const aa=lat!==null?lat*3:target===me?dir(p.team)*(X-me.x):slots()[target.slot][0];
+      const org=atk.filter(manusia);
+      const target=org.length&&Math.random()<.75?pick(org):pick(atk.length?atk:team(p.team).filter(a=>a!==p));
+      const aa=lat!==null?lat*3:manusia(target)?dir(p.team)*(X-target.x):slots()[target.slot][0];
       const [x,z]=at(p.team,clamp(aa,-3.6,3.6),1.05);
       const acc=kind==='umpan'?.15:.5;
       shot(x+rand(-acc,acc),2.4,z+rand(-acc,acc)*.5,1.2,false);hitFx();
@@ -8618,7 +8812,7 @@ const VOLI=(()=>{
     H=null;players.forEach(a=>{a.willBlock=false});
     if(!B.live)return;
     const g=predict(.13);if(!g)return;
-    players.forEach(a=>{if(a===me)return;const [x,z]=home(a);a.tuju=[x+clamp((g.x-x)*.18,-.8,.8),z]});
+    players.forEach(a=>{if(manusia(a))return;const [x,z]=home(a);a.tuju=[x+clamp((g.x-x)*.18,-.8,.8),z]});
     const T=side(g.z),n=(B.team===T?B.touches:0)+1;
     if(mode==='bebas'){
       const who=T===0?me:coach;if(!who)return;
@@ -8633,14 +8827,15 @@ const VOLI=(()=>{
     if(n===2&&list.includes(setter(T))&&d(setter(T))<4.6*p.t+1.5)who=setter(T);
     else if(n===3){const f=list.filter(a=>slots()[a.slot][1]<3&&a!==setter(T)&&d(a)<4.6*p.t+1.2);who=(f.length?f:list).sort((a,b)=>d(a)-d(b))[0]}
     else who=list.slice().sort((a,b)=>d(a)-d(b))[0];
-    if(n!==2&&me&&list.includes(me)&&d(me)<d(who)+2&&d(me)<4*p.t+1)who=me;
-    if(who===me&&d(me)>4.4*p.t+2.4)who=list.filter(a=>a!==me).sort((a,b)=>d(a)-d(b))[0]||me;
+    const org=list.filter(manusia).sort((a,b)=>d(a)-d(b))[0];
+    if(n!==2&&org&&d(org)<d(who)+2&&d(org)<4*p.t+1)who=org;
+    if(manusia(who)&&d(who)>4.4*p.t+2.4)who=list.filter(a=>!manusia(a)).sort((a,b)=>d(a)-d(b))[0]||who;
     const keras=B.keras,own=T===0;
     const err=n===1?(keras?(own?.5:.62):(own?.12:.2)):.09;
     H={p:who,n,h,x:p.x,z:clamp(p.z,T?Z+.45:Z-11,T?Z+11:Z-.45),t:p.t,wild:Math.random()<err};
     // lawan bersiap membendung
     if(n>=2){
-      const block=team(1-T).filter(a=>a!==me&&slots()[a.slot][1]<3).sort((a,b)=>Math.abs(a.x-H.x)-Math.abs(b.x-H.x))[0];
+      const block=team(1-T).filter(a=>!manusia(a)&&slots()[a.slot][1]<3).sort((a,b)=>Math.abs(a.x-H.x)-Math.abs(b.x-H.x))[0];
       if(block&&n===3&&H.z>Z-3&&H.z<Z+3)block.willBlock=true;
     }
   }
@@ -8650,13 +8845,13 @@ const VOLI=(()=>{
     state='toss';B.live=true;B.team=p.team;B.touches=0;B.by=p;B.last=p.team;B.keras=false;H=null;
     const d=dir(p.team);B.x=p.x-d*.1;B.z=p.z+d*.35;B.y=1.25;B.vx=0;B.vz=d*.15;B.vy=5.2;
     p.anim='vlempar';p.animT=.5;drill=null;SUARA.play('ayun');
-    p.jumpServe=p!==me&&Math.random()<.22;
+    p.jumpServe=!manusia(p)&&Math.random()<.22;
   }
   function serve(p,lompat,aim){
     const o=1-p.team;
     state='main';B.live=true;B.by=p;B.last=p.team;B.team=p.team;B.touches=3;B.keras=lompat;
     const [x,z]=at(o,aim?-aim.a*3.4:rand(-3.4,3.4),aim&&aim.d?aim.d:rand(3.2,7.6));
-    const miss=Math.random()<(p===me?(lompat?.08:0):(lompat?.1:.04));
+    const miss=Math.random()<(manusia(p)?(lompat?.08:0):(lompat?.1:.04));
     if(miss)shot(x+rand(-2,2),.13,Z-dir(p.team)*rand(-.2,.3),1,false);else shot(x,.2,z,lompat?.9:1.45);
     p.anim='vsmash';p.animT=.45;if(lompat){p.jump=.7;p.block=false}
     hitFx(lompat);say(p===me?(lompat?'🚀 Jump serve!':'🏐 Servis!'):`${name(p)} servis`,1);
@@ -8665,7 +8860,7 @@ const VOLI=(()=>{
 
   /* ---------- poin ---------- */
   function point(winner,why){
-    B.live=false;H=null;arm=null;
+    B.live=false;H=null;players.forEach(a=>{a.arm=null});
     if(mode==='bebas'){
       say(`${why} · rekor sentuhan beruntun: ${best}`,2);streak=0;state='siap';wait=.8;return;
     }
@@ -8674,17 +8869,21 @@ const VOLI=(()=>{
     cheer=2.2;state='poin';wait=2.4;scoreWin=winner;
     say(`${why} · poin ${mode==='nonton'?(winner?'Tim B':'Tim A'):winner?'lawan':'tim kita'}!`,2.4);
     SUARA.play(winner===0?'menang':'jeglek');
-    const w=pick(team(winner).filter(a=>a!==me));if(w)SUARA.say(pick(['Yeah! Poin!','Mantap!','Ayo lagi!','Kompak!']),w.npc.name,.8);
+    const w=pick(team(winner).filter(a=>!manusia(a)));if(w)SUARA.say(pick(['Yeah! Poin!','Mantap!','Ayo lagi!','Kompak!']),w.npc.name,.8);
     const a=score[winner],b=score[1-winner];
     if((a>=TARGET&&a-b>=2)||a>=MAKS){
-      state='selesai';cheer=8;
-      let text;
-      if(mode==='nonton')text=`🏆 Tim ${winner?'B':'A'} menang ${a} - ${b}`;
-      else if(winner===0){WARGA.data.k+=HADIAH[size];WARGA.save();text=`🏆 Timmu menang ${a} - ${b}! +${HADIAH[size]}🪙`}
-      else text=`😅 Lawan menang ${a} - ${b}. Balas lagi!`;
-      el('jjVoliResult').textContent=text;el('jjVoliPad').hidden=true;
-      setTimeout(()=>{if(state==='selesai')el('jjVoliEnd').hidden=false},1200);
+      state='selesai';cheer=8;hasil=[winner,a,b];
+      umumkan();
     }
+  }
+  function umumkan(){
+    const [winner,a,b]=hasil;
+    let text;
+    if(mode==='nonton')text=`🏆 Tim ${winner?'B':'A'} menang ${a} - ${b}`;
+    else if(winner===0){WARGA.data.k+=HADIAH[size];WARGA.save();text=`🏆 Timmu menang ${a} - ${b}! +${HADIAH[size]}🪙`}
+    else text=`😅 Lawan menang ${a} - ${b}. Balas lagi!`;
+    el('jjVoliResult').textContent=text;el('jjVoliPad').hidden=true;
+    setTimeout(()=>{if(state==='selesai')el('jjVoliEnd').hidden=false},1200);
   }
 
   /* ---------- tombol ---------- */
@@ -8696,21 +8895,34 @@ const VOLI=(()=>{
   }
   function act(kind){
     if(!state||!me||mode==='nonton'||state==='selesai')return;
+    if(tamu){ // dijalankan di HP pengajak; di sini cukup gerakannya
+      tamu('a',[kind,aimNow()]);
+      if(state==='main'&&me.cool<=0&&['bawah','umpan','smash','block'].includes(kind)){me.cool=.3;gaya(me,kind)}
+      return;
+    }
+    perintah(me,kind,aimNow());
+  }
+  function gaya(a,kind){
+    if(kind==='smash'||kind==='block'){if(a.jump<=0){a.jump=.75;a.block=kind==='block';if(a===me)SUARA.play('lompat')}a.anim=kind==='block'?'vblock':'vsmash';a.animT=.75}
+    else{a.anim=kind==='umpan'?'vumpan':'vbawah';a.animT=.4}
+  }
+  function perintah(a,kind,aim){
+    if(!state||state==='selesai')return;
     if(kind==='servis'){
-      if(mode==='bebas'&&(state==='siap'||!B.live)){[me.x,me.z]=at(0,2.2,9.6);toss(me)}
-      else if(servingNow())toss(me);
+      if(mode==='bebas'&&(state==='siap'||!B.live)){[a.x,a.z]=at(0,2.2,9.6);toss(a)}
+      else if(servingNow(a))toss(a);
       return;
     }
     if(mode==='bebas'&&(kind==='lempar'||kind==='latsmash'||kind==='latblock')){latihan(kind);return}
-    if(state==='toss'){if(B.by===me&&kind==='smash'&&B.y>1.9)serve(me,true,aimNow());return}
-    if(cool>0)return;
-    cool=.3;arm={kind,t:.5};
-    if(kind==='smash'||kind==='block'){if(me.jump<=0){me.jump=.75;me.block=kind==='block';SUARA.play('lompat')}me.anim=kind==='block'?'vblock':'vsmash';me.animT=.75;if(kind==='block')arm=null}
-    else{me.anim=kind==='umpan'?'vumpan':'vbawah';me.animT=.4}
+    if(state==='toss'){if(B.by===a&&kind==='smash'&&B.y>(a.jauh?1.6:1.9))serve(a,true,aim);return}
+    if(a.cool>0||!['bawah','umpan','smash','block'].includes(kind))return;
+    // teman dari HP lain diberi waktu lebih longgar karena sinyal
+    a.cool=.3;a.arm=kind==='block'?null:{kind,t:a.jauh?1.3:.5,aim};
+    gaya(a,kind);
   }
   function latihan(kind){
     if(!coach)return;
-    state='main';streak=0;arm=null;
+    state='main';streak=0;me.arm=null;
     B.team=-1;B.touches=0;B.by=null;B.keras=false;
     if(kind==='lempar'){
       B.x=coach.x;B.y=1.5;B.z=coach.z-.4;B.last=1;coach.anim='vbawah';coach.animT=.5;
@@ -8778,6 +8990,12 @@ const VOLI=(()=>{
     }
     diam(me,dt);turnTo(me,0,dt);
   }
+  // teman dari HP lain: posisinya kiriman, tinggal dihaluskan
+  function ikuti(a,dt){
+    const p=a.kiriman;if(!p)return;
+    const k=Math.hypot(p[0]-a.x,p[1]-a.z)>5?1:Math.min(1,dt*10);
+    a.x+=(p[0]-a.x)*k;a.z+=(p[1]-a.z)*k;a.face=p[2];a.walk+=dt*(5+a.amp*6);a.amp+=(p[3]-a.amp)*Math.min(1,dt*8);
+  }
   function think(a,dt){
     if(state==='drill'){diam(a,dt);return}
     if(state==='siap'||state==='toss'){
@@ -8800,9 +9018,9 @@ const VOLI=(()=>{
     // melewati bidang net
     if((prevZ-Z)*(B.z-Z)<0){
       const u=(Z-prevZ)/(B.z-prevZ),y=prevY+(B.y-prevY)*u,from=side(prevZ),to=1-from;
-      const blocker=state==='main'&&team(to).find(a=>a.block&&a.jump>.08&&a.jump<.7&&Math.abs(a.x-B.x)<(a===me?1.15:.9)&&Math.abs(a.z-Z)<1.35);
-      if(blocker&&y<3.4&&y>NET-.15&&Math.random()<(blocker===me?.88:B.keras?.45:.3)){
-        B.z=Z+(from?.2:-.2);B.vz=-B.vz*(blocker===me?.42:.34);B.vx=rand(-2.2,2.2);B.vy=-.6;
+      const blocker=state==='main'&&team(to).find(a=>a.block&&a.jump>.08&&a.jump<.7&&Math.abs(a.x-B.x)<(manusia(a)?1.15:.9)&&Math.abs(a.z-Z)<1.35);
+      if(blocker&&y<3.4&&y>NET-.15&&Math.random()<(manusia(blocker)?.88:B.keras?.45:.3)){
+        B.z=Z+(from?.2:-.2);B.vz=-B.vz*(manusia(blocker)?.42:.34);B.vx=rand(-2.2,2.2);B.vy=-.6;
         B.team=-1;B.touches=0;B.by=null;B.last=to;B.keras=false;if(mode==='bebas'&&blocker===me){streak++;best=Math.max(best,streak)}
         c.fx(B.x,B.y,Z,'🧱');SUARA.play('jeglek');say(blocker===me?'🧱 BLOCK! Mantap!':`🧱 ${name(blocker)} nge-block!`,1.2);retarget();
       }else if(y<NET+.1&&Math.abs(B.x-X)<HW+.5){
@@ -8819,17 +9037,18 @@ const VOLI=(()=>{
   }
   function step(dt){
     if(!state)return;
-    t+=dt;msgT-=dt;cool-=dt;cheer-=dt;
-    for(const a of players){a.animT-=dt;if(a.jump>0){a.jump-=dt;if(a.jump<=0)a.block=false}if(a!==me)think(a,dt)}
+    t+=dt;msgT-=dt;cheer-=dt;
+    if(tamu){stepTamu(dt);return}
+    for(const a of players){a.animT-=dt;a.cool-=dt;if(a.jump>0){a.jump-=dt;if(a.jump<=0)a.block=false}if(a.jauh){ikuti(a,dt);draw(a,a.npc,dt)}else if(a!==me)think(a,dt)}
     if(state==='siap'){
       const s=mode==='bebas'?null:server();
       B.live=false;
       const p=s||me;if(p){B.x=p.x+(p.team?.3:-.3);B.y=1.15;B.z=p.z+dir(p.team)*.3}
-      if(s&&s!==me){wait-=dt;const [x,z]=at(s.team,2.2,9.6);if(wait<=0&&Math.hypot(s.x-x,s.z-z)<.3)toss(s)}
+      if(s&&s!==me){wait-=dt;const [x,z]=at(s.team,2.2,9.6);if(s.jauh?wait<=-8:wait<=0&&Math.hypot(s.x-x,s.z-z)<.3)toss(s)}
     }else if(state==='toss'){
       B.vy-=G*dt;B.y+=B.vy*dt;B.z+=B.vz*dt;
       const p=B.by;
-      if(p!==me&&p.jumpServe&&B.vy<0&&B.y<2.5)serve(p,true,null);
+      if(!manusia(p)&&p.jumpServe&&B.vy<0&&B.y<2.5)serve(p,true,null);
       else if(B.vy<0&&B.y<=2)serve(p,false,p===me?aimNow():null);
     }else if(state==='drill')drillStep(dt);
     else if(state==='main'){
@@ -8838,17 +9057,20 @@ const VOLI=(()=>{
       for(let i=0;i<n&&state==='main';i++){
         ballStep(dt/n);
         if(state!=='main')break;
-        if(arm&&me&&inReach(arm.kind,me)){const k=arm.kind;arm=null;touch(me,k,aimNow())}
-        if(H&&H.p!==me&&B.live){
+        for(const a of players)if(a.arm&&inReach(a.arm.kind,a)){const {kind,aim}=a.arm;a.arm=null;touch(a,kind,a===me?aimNow():aim);break}
+        if(H&&!manusia(H.p)&&B.live){
           const p=H.p,d=Math.hypot(B.x-p.x,B.z-p.z),mine=side(B.z)===p.team;
           if(mine&&B.vy<0&&d<1.25&&(B.y<=H.h+.1&&B.y>.2))touch(p,mode==='bebas'?'bawah':H.n===3&&B.y>2.2?'smash':H.n===2?'umpan':'bawah',null);
         }
       }
-      if(H&&H.n===3&&H.p!==me&&mode!=='bebas'&&H.p.jump<=0){const q=predict(H.h);if(q&&q.t<.36&&Math.hypot(H.p.x-H.x,H.p.z-H.z)<1.4){H.p.jump=.75;H.p.block=false}}
+      if(H&&H.n===3&&!manusia(H.p)&&mode!=='bebas'&&H.p.jump<=0){const q=predict(H.h);if(q&&q.t<.36&&Math.hypot(H.p.x-H.x,H.p.z-H.z)<1.4){H.p.jump=.75;H.p.block=false}}
     }else if(state==='poin'){
-      wait-=dt;if(wait<=0){state='siap';wait=1;arm=null}
+      wait-=dt;if(wait<=0){state='siap';wait=1;players.forEach(a=>{a.arm=null})}
     }
-    if(arm){arm.t-=dt;if(arm.t<=0)arm=null}
+    for(const a of players)if(a.arm){a.arm.t-=dt;if(a.arm.t<=0)a.arm=null}
+    gambarBola(dt);
+  }
+  function gambarBola(dt){
     // bola, bayangan, dan tanda jatuh
     ball.position.set(B.x,B.y,B.z);if(B.live){ball.rotation.x+=dt*(B.vz*2);ball.rotation.z-=dt*(B.vx*2)}
     shade.visible=true;shade.position.set(B.x,.056,B.z);
@@ -8931,8 +9153,80 @@ const VOLI=(()=>{
     }
     for(const b of pad.children){b.classList.toggle('saran',b.dataset.k===hint);b.classList.toggle('kini',!!now&&b.dataset.k===hint)}
   }
+  /* ---------- main bareng ---------- */
+  const diTempat=(x,y,z)=>{const A=GANG.AREA;return y<.4&&x>A.x1&&x<A.x2&&z>A.z1&&z<A.z2};
+  const mulaiBareng=(v,teman)=>begin('tanding',v.n,teman);
+  const gerak=(uid,p)=>{const a=players.find(a=>a.jauh===uid);if(a&&Array.isArray(p)&&p.every(isFinite))a.kiriman=p};
+  function masukan(uid,k,d){const a=players.find(a=>a.jauh===uid);if(a&&k==='a'&&Array.isArray(d))perintah(a,d[0],d[1]||null)}
+  function keluar(uid){
+    const i=players.findIndex(a=>a.jauh===uid);if(i<0)return;
+    const a=players[i];players.splice(i,1);
+    const npc=c.npcs().find(n=>!n.riding&&!n.lomba&&n.state!=='jatuh');
+    const b=npc&&komputer(a.team,a.slot,npc);
+    if(!b){c.flash(`${a.nama} keluar, permainan selesai`);stop();return}
+    b.x=a.x;b.z=a.z;if(B.by===a)B.by=b;if(H&&H.p===a)retarget();say(`${a.nama} keluar, diganti ${b.nama}`,2.5);
+  }
+  const r2=v=>Math.round(v*100)/100;
+  const posisiKu=()=>me?[r2(me.x),r2(me.z),r2(me.face),r2(me.amp)]:0;
+  function foto(){
+    if(!state)return null;
+    return{n:size,s:state,sc:score,sv:serving,w:scoreWin,hs:state==='selesai'?hasil:0,ms:msgT>0?msg:'',
+      B:[B.x,B.y,B.z,B.vx,B.vy,B.vz].map(r2),L:B.live?1:0,l:B.last,by:players.indexOf(B.by),
+      H:H?[players.indexOf(H.p),H.n,r2(H.h),r2(H.x),r2(H.z)]:0,
+      p:players.map(a=>[a.team,a.slot,a.uid||a.nama,r2(a.x),r2(a.z),r2(a.face),r2(a.amp),r2(Math.max(0,a.jump)),a.animT>0?a.anim:'',r2(Math.max(0,a.animT))])};
+  }
+  function cermin(v,f,uid,badan,kirim){
+    if(state||!f.p.some(q=>q[2]===uid))return;
+    daring=true;tamu=kirim;mode='tanding';size=f.n;
+    const P=c.P;TUGAS.stop();BOR.stop();CHAT.close();HEWAN.drop();
+    if(c.me())c.me().r.root.rotation.x=0;
+    back={x:P.x,z:P.z,face:P.face};view={yaw:c.C.yaw,pitch:c.C.pitch,dist:c.C.dist};c.C.yaw=0;
+    saved=[];players=[];me=null;coach=null;lihat=null;
+    for(const q of f.p){
+      const [tm,slot,id]=q;let a;
+      if(id===uid){a=athlete(tm,null,slot);me=a;a.nama=c.name()}
+      else if(badan[id]){a=athlete(tm,badan[id],slot);a.nama=badan[id].name}
+      else{
+        const npc=c.npcs().find(n=>n.name===id&&!n.lomba&&!n.riding)||c.npcs().find(n=>!n.lomba&&!n.riding&&!f.p.some(o=>o[2]===n.name));
+        a=athlete(tm,npc,slot);a.nama=id;
+        if(npc){saved.push(c.take(npc));npc.lomba={mode:'voli',act:(m,dt)=>draw(a,m,dt)}}
+      }
+      a.uid=id;a.x=q[3];a.z=q[4];a.face=q[5];players.push(a);
+    }
+    streak=0;best=0;cheer=0;shownKey=null;msgT=0;H=null;state='siap';score=[0,0];B.live=false;drill=null;
+    layar();terapkan(f);SUARA.play('menang');paint();
+  }
+  function terapkan(f){
+    if(!state||!tamu||!f)return;
+    const lama=state,terakhir=B.last;
+    state=f.s;score=f.sc;serving=f.sv;scoreWin=f.w;
+    if(f.ms&&f.ms!==msg){msg=f.ms;msgT=1.8;if(state==='poin')SUARA.play(f.w===0?'menang':'jeglek')}
+    const [x,y,z,vx,vy,vz]=f.B,dekat=B.live&&f.L&&Math.hypot(x-B.x,y-B.y,z-B.z)<2;
+    Object.assign(B,{x:dekat?(B.x+x)/2:x,y:dekat?(B.y+y)/2:y,z:dekat?(B.z+z)/2:z,vx,vy,vz,live:!!f.L,last:f.l,by:players[f.by]||null});
+    if(f.L&&terakhir!==f.l)SUARA.play('klik');
+    f.p.forEach((q,i)=>{
+      const a=players[i];if(!a)return;
+      a.tim=q;a.slot=q[1];
+      if(a!==me){if(q[7]>.05&&a.jump<=0)a.jump=q[7];if(q[8]&&(a.anim!==q[8]||a.animT<=0)){a.anim=q[8];a.animT=q[9]}}
+    });
+    H=f.H&&players[f.H[0]]?{p:players[f.H[0]],n:f.H[1],h:f.H[2],x:f.H[3],z:f.H[4]}:null;
+    if(state==='selesai'&&lama!=='selesai'&&f.hs){hasil=f.hs;cheer=8;umumkan()}
+    else if(state!=='selesai'&&lama==='selesai'){el('jjVoliEnd').hidden=true;el('jjVoliPad').hidden=false}
+  }
+  function stepTamu(dt){
+    for(const a of players){
+      a.animT-=dt;a.cool-=dt;if(a.jump>0){a.jump-=dt;if(a.jump<=0)a.block=false}
+      if(a===me)continue;
+      const q=a.tim;
+      if(q){const k=Math.hypot(q[3]-a.x,q[4]-a.z)>5?1:Math.min(1,dt*10);a.x+=(q[3]-a.x)*k;a.z+=(q[4]-a.z)*k;a.face=q[5];a.amp+=(q[6]-a.amp)*Math.min(1,dt*8);a.walk+=dt*(5+a.amp*6)}
+      if(a.npc&&a.npc.daring)draw(a,a.npc,dt);
+    }
+    if(B.live&&(state==='main'||state==='toss')&&B.y>.13){B.vy-=G*dt;B.x+=B.vx*dt;B.y=Math.max(.13,B.y+B.vy*dt);B.z+=B.vz*dt}
+    gambarBola(dt);
+  }
+
   const map=(x,X_,Z_)=>{if(state){x.fillStyle='#f4d23a';x.beginPath();x.arc(X_(B.x),Z_(B.z),2.5,0,7);x.fill()}};
-  return{create,menu,begin,stop,again,step,player,camera,act,near,map,
+  return{create,menu,begin,stop,again,step,player,camera,act,near,map,diTempat,mulaiBareng,gerak,masukan,keluar,posisi:posisiKu,foto,cermin,terapkan,
     get active(){return !!state},get state(){return state},get score(){return score},get ball(){return B},get handler(){return H},get me(){return me},get players(){return players},get mode(){return mode}};
 })();
 /* ================= BADMINTON: latihan sendiri, tunggal, ganda, dan menonton ================= */
@@ -8940,7 +9234,7 @@ const BULU=(()=>{
   const L=G1.LAP,X=L.x,Z=L.z,NET=L.net,HW=L.w/2,HL=L.l/2,G=9.8,DRAG=1;
   let c,scene,kok,shade,land,crowd=[],raket=[],state=null,mode='bebas',target=11,players=[],me=null,coach=null,saved=[],back=null,view=null,
     B={x:X,y:.1,z:Z,vx:0,vy:0,vz:0,live:false,last:0,by:null,keras:false},H=null,score=[0,0],serving=0,giliran=[0,0],wait=0,msg='',msgT=0,arm=null,cool=0,
-    t=0,streak=0,best=0,cheer=0,shownKey=null,scoreWin=0,lihat=null;
+    t=0,streak=0,best=0,cheer=0,shownKey=null,scoreWin=0,lihat=null,daring=false,tamu=null,hasil=0;
   const el=id=>document.getElementById(id);
   const rand=(a,b)=>a+Math.random()*(b-a);
   const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -8948,7 +9242,8 @@ const BULU=(()=>{
   const say=(text,dur=1.6)=>{msg=text;msgT=dur};
   const dir=team=>team?-1:1;                       // arah menyerang di sumbu z
   const side=z=>z<Z?0:1;
-  const name=p=>p===me?'Kamu':p.npc.name;
+  const name=p=>daring?p.nama:p===me?'Kamu':p.npc.name;
+  const manusia=p=>p===me||!!p.jauh;
   const team=n=>players.filter(a=>a.team===n);
 
   function create(sc,ctx){
@@ -9012,13 +9307,16 @@ const BULU=(()=>{
       ['👥 Ganda 2 lawan 2 (sampai 11)',()=>{WARGA.close();SINE.main('bulu','Ganda · sampai 11',()=>begin('ganda',11))}],
       ['🔥 Tunggal panjang (sampai 21)',()=>{WARGA.close();SINE.main('bulu','Tunggal panjang · sampai 21',()=>begin('tunggal',21))}],
       ['👀 Nonton pertandingan',()=>{WARGA.close();SINE.main('bulu','Nonton pertandingan',()=>begin('nonton',11))}],
+      ...BARENG.menu('bulu',{mode:'ganda',t:'badminton ganda, satu tim'},{x:c.P.x,z:c.P.z},'👥 Teman satu tim (ganda)'),
+      ...BARENG.menu('bulu',{mode:'tunggal',t:'badminton 1 lawan 1'},{x:c.P.x,z:c.P.z},'🆚 Lawan teman 1 vs 1'),
     ],{x:c.P.x,z:c.P.z},3);
   }
 
   /* ---------- mulai & selesai ---------- */
-  function athlete(team,npc,slot){return{team,npc,slot,x:X,z:Z,face:team?Math.PI:0,walk:0,amp:0,v:0,go:false,lari:false,tuju:null,jump:0,anim:null,animT:0,animD:1,wild:false,raket:null}}
-  function begin(how,n){
+  function athlete(team,npc,slot){return{team,npc,slot,x:X,z:Z,face:team?Math.PI:0,walk:0,amp:0,v:0,go:false,lari:false,tuju:null,jump:0,anim:null,animT:0,animD:1,wild:false,raket:null,jauh:null,arm:null,cool:0,uid:'',nama:''}}
+  function begin(how,n,teman){
     if(state)return;
+    daring=!!teman;tamu=null;
     mode=how;target=n||11;
     const P=c.P;TUGAS.stop();BOR.stop();CHAT.close();HEWAN.drop();
     if(c.me())c.me().r.root.rotation.x=0;
@@ -9026,22 +9324,35 @@ const BULU=(()=>{
     c.C.yaw=0;
     const crew=c.npcs().filter(a=>!a.riding&&!a.lomba&&a.state!=='jatuh').sort((a,b)=>(!!a.seat-!!b.seat)||Math.random()-.5);
     saved=[];players=[];me=null;coach=null;lihat=null;
-    const join=(side_,slot)=>{const npc=crew.shift();if(!npc)return null;const a=athlete(side_,npc,slot);saved.push(c.take(npc));npc.lomba={mode:'bulu',act:(m,dt)=>draw(a,m,dt)};players.push(a);return a};
-    const saya=slot=>{me=athlete(0,null,slot);players.push(me)};
+    const antre=(teman||[]).slice();
+    const join=(side_,slot)=>{
+      const kawan=antre.shift();
+      if(kawan){const a=athlete(side_,kawan.badan,slot);a.jauh=a.uid=kawan.uid;a.nama=kawan.nama;players.push(a);return a}
+      return komputer(side_,slot,crew.shift());
+    };
+    const saya=slot=>{me=athlete(0,null,slot);me.uid=daring?NET.uid:'';me.nama=c.name();players.push(me)};
     if(mode==='bebas'){saya(0);coach=join(1,0)}
     else if(mode==='tunggal'){saya(0);join(1,0)}
     else if(mode==='ganda'){saya(0);join(0,1);join(1,0);join(1,1)}
     else{for(let s=0;s<2;s++){join(0,s);join(1,s)}}
-    c.clearArea(G1.AREA.x1,G1.AREA.x2,G1.AREA.z1,G1.AREA.z2);
+    siapkan();
     score=[0,0];serving=0;giliran=[0,0];arm=null;cool=0;streak=0;best=0;cheer=0;shownKey=null;msgT=0;H=null;
     state='siap';wait=1.2;B.live=false;
     players.forEach(a=>{[a.x,a.z]=posisi(a);pasangRaket(a)});
-    kok.visible=true;crowd.forEach(m=>m.visible=true);
-    el('jj').classList.add('basket');el('jjBulu').hidden=false;el('jjBuluEnd').hidden=true;el('jjBuluPad').hidden=false;
+    layar();
     if(mode==='bebas')say('Latihan bebas. Tekan Servis atau Lempar',3.5);
     else if(mode==='nonton')say('Selamat menonton!',2.5);
-    else say(`${mode==='ganda'?'Ganda':'Tunggal'} sampai ${target}. Kamu servis pertama!`,3);
+    else say(daring?`Sampai ${target}. ${me.nama} servis pertama!`:`${mode==='ganda'?'Ganda':'Tunggal'} sampai ${target}. Kamu servis pertama!`,3);
     SUARA.play('menang');paint();
+  }
+  function komputer(side_,slot,npc){
+    if(!npc)return null;
+    const a=athlete(side_,npc,slot);a.nama=npc.name;saved.push(c.take(npc));npc.lomba={mode:'bulu',act:(m,dt)=>draw(a,m,dt)};players.push(a);return a;
+  }
+  const siapkan=()=>c.clearArea(G1.AREA.x1,G1.AREA.x2,G1.AREA.z1,G1.AREA.z2);
+  function layar(){
+    kok.visible=true;crowd.forEach(m=>m.visible=true);
+    el('jj').classList.add('basket');el('jjBulu').hidden=false;el('jjBuluEnd').hidden=true;el('jjBuluPad').hidden=false;
   }
   function stop(){
     if(!state)return;
@@ -9053,8 +9364,18 @@ const BULU=(()=>{
     me=null;
     Object.assign(c.P,{x:back.x,z:back.z,face:back.face,y:0,amp:0});Object.assign(c.C,view);
     el('jj').classList.remove('basket');el('jjBulu').hidden=true;
+    daring=false;tamu=null;
+    BARENG.selesai('bulu');
   }
-  function again(){const m=mode,n=target;if(!state)return;stop();begin(m,n)}
+  function again(){
+    const m=mode,n=target;if(!state)return;
+    if(tamu){say('Menunggu pengajak mulai lagi',2);return}
+    if(daring){ // pemain tetap sama, cukup skor diulang
+      score=[0,0];serving=0;giliran=[0,0];state='siap';wait=1.2;B.live=false;H=null;cheer=0;players.forEach(a=>{a.arm=null});
+      el('jjBuluEnd').hidden=true;el('jjBuluPad').hidden=false;say('Mulai lagi!',2);return;
+    }
+    stop();begin(m,n);
+  }
 
   /* ---------- posisi ---------- */
   const berdua=()=>mode==='ganda'||mode==='nonton';
@@ -9073,7 +9394,7 @@ const BULU=(()=>{
     return[2*X-kotak(a.team),Z-d*4];
   }
   const markas=a=>berdua()?[X+(a.slot?1.6:-1.6),Z-dir(a.team)*3.8]:[X,Z-dir(a.team)*3.8];
-  const servingNow=()=>state==='siap'&&!!me&&(mode==='bebas'||server()===me);
+  const servingNow=(a=me)=>state==='siap'&&!!a&&(mode==='bebas'||server()===a);
 
   /* ---------- fisika kok: melambat karena udara ---------- */
   function maju(o,s){
@@ -9123,7 +9444,7 @@ const BULU=(()=>{
     x+=rand(-.12,.12);
     const dalam=(a,b,maju_,mundur)=>aim&&aim.d>0?maju_:aim&&aim.d<0?mundur:rand(a,b);
     B.last=p.team;B.by=p;B.keras=false;p.face=p.team?Math.PI:0;
-    const salah=p!==me&&p!==coach&&Math.random()<.04;
+    const salah=!manusia(p)&&p!==coach&&Math.random()<.04;
     if(kind==='lob'){shot(x,.1,Z+d*dalam(5.4,6.8,7.05,5),B.y>2?1.55:1.8);ayun(p,B.y>1.9?'tatas':'tbawah');SUARA.play('klik')}
     else if(kind==='smash'){
       const z=Z+d*dalam(2.8,4.8,5.8,2.4),T=.42+Math.hypot(x-B.x,z-B.z)/42+(B.y<2.4?.22:0);
@@ -9143,21 +9464,22 @@ const BULU=(()=>{
     if(!B.live)return;
     const g=predict(.2);if(!g)return;
     const T=side(g.z);if(T===B.last)return;
-    players.forEach(a=>{if(a!==me)a.tuju=a.team===T?null:markas(a)});
+    players.forEach(a=>{if(!manusia(a))a.tuju=a.team===T?null:markas(a)});
     const keluar=Math.abs(g.x-X)>HW+.25||Math.abs(g.z-Z)>HL+.25;
     const list=team(T);if(!list.length)return;
     const jauh=a=>Math.hypot(a.x-g.x,a.z-g.z);
     let who=list.slice().sort((a,b)=>jauh(a)-jauh(b))[0];
-    if(me&&list.includes(me)&&jauh(me)<jauh(who)+.9)who=me;
-    if(keluar&&who!==me)return;                  // yang jelas keluar dibiarkan
+    const org=list.filter(manusia).sort((a,b)=>jauh(a)-jauh(b))[0];
+    if(org&&jauh(org)<jauh(who)+.9)who=org;
+    if(keluar&&!manusia(who))return;                  // yang jelas keluar dibiarkan
     // pilih titik pukul: di atas kepala kalau sempat, kalau tidak di bawah
     let h=0,p=null;
     for(const hh of[2.55,1.3,.45]){const q=predict(hh);if(!q||side(q.z)!==T)continue;
       h=hh;p=q;if(Math.hypot(who.x-q.x,who.z-q.z)<=Math.max(0,q.t-.1)*4.5+.8&&!(hh>2&&Math.abs(q.z-Z)<1.6))break}
     if(!p){p=g;h=.45}
     H={p:who,h,x:p.x,z:T?clamp(p.z,Z+.4,Z+8.8):clamp(p.z,Z-8.8,Z-.4),t:p.t,tunda:.07,keluar};
-    if(who!==me&&who!==coach&&B.keras)who.wild=Math.random()<(T?.24:.22);
-    else if(who!==me&&who!==coach&&mode!=='bebas')who.wild=Math.random()<.03;
+    if(!manusia(who)&&who!==coach&&B.keras)who.wild=Math.random()<(T?.24:.22);
+    else if(!manusia(who)&&who!==coach&&mode!=='bebas')who.wild=Math.random()<.03;
   }
 
   /* ---------- servis ---------- */
@@ -9181,40 +9503,57 @@ const BULU=(()=>{
 
   /* ---------- poin ---------- */
   function point(winner,why){
-    B.live=false;H=null;arm=null;
+    B.live=false;H=null;players.forEach(a=>{a.arm=null});
     if(mode==='bebas'){say(`${why} · rekor pukulan beruntun: ${best}`,2);streak=0;state='siap';wait=.8;return}
     score[winner]++;
     if(winner!==serving){serving=winner;if(berdua())giliran[winner]^=1}
     cheer=2.2;state='poin';wait=2.4;scoreWin=winner;
-    say(`${why} · poin ${mode==='nonton'?(winner?'Tim B':'Tim A'):winner?'lawan':me&&mode==='ganda'?'tim kita':'kamu'}!`,2.4);
+    say(`${why} · poin ${daring?team(winner).map(name).join(' & '):mode==='nonton'?(winner?'Tim B':'Tim A'):winner?'lawan':me&&mode==='ganda'?'tim kita':'kamu'}!`,2.4);
     SUARA.play(winner===0?'menang':'jeglek');
-    const w=pick(team(winner).filter(a=>a!==me));if(w)SUARA.say(pick(['Yeah! Poin!','Mantap!','Ayo lagi!','Cakep!']),w.npc.name,.8);
+    const w=pick(team(winner).filter(a=>!manusia(a)));if(w)SUARA.say(pick(['Yeah! Poin!','Mantap!','Ayo lagi!','Cakep!']),w.npc.name,.8);
     const a=score[winner],b=score[1-winner],batas=target===11?15:30;
     if((a>=target&&a-b>=2)||a>=batas){
-      state='selesai';cheer=8;
-      let text;
-      const hadiah=target===21?15:8;
-      if(mode==='nonton')text=`🏆 Tim ${winner?'B':'A'} menang ${a} - ${b}`;
-      else if(winner===0){WARGA.data.k+=hadiah;WARGA.save();text=`🏆 Kamu menang ${a} - ${b}! +${hadiah}🪙`}
-      else text=`😅 Lawan menang ${a} - ${b}. Balas lagi!`;
-      el('jjBuluResult').textContent=text;el('jjBuluPad').hidden=true;
-      setTimeout(()=>{if(state==='selesai')el('jjBuluEnd').hidden=false},1200);
+      state='selesai';cheer=8;hasil=[winner,a,b];
+      umumkan();
     }
+  }
+  // hasil ditulis menurut sisi masing-masing pemain
+  function umumkan(){
+    const [winner,a,b]=hasil,hadiah=target===21?15:8;
+    let text;
+    if(mode==='nonton')text=`🏆 Tim ${winner?'B':'A'} menang ${a} - ${b}`;
+    else if(me&&winner===me.team){WARGA.data.k+=hadiah;WARGA.save();text=`🏆 Kamu menang ${a} - ${b}! +${hadiah}🪙`}
+    else text=`😅 Lawan menang ${a} - ${b}. Balas lagi!`;
+    el('jjBuluResult').textContent=text;el('jjBuluPad').hidden=true;
+    setTimeout(()=>{if(state==='selesai')el('jjBuluEnd').hidden=false},1200);
   }
 
   /* ---------- tombol ---------- */
   function act(kind){
     if(!state||!me||state==='selesai')return;
+    if(tamu){ // dijalankan di HP pengajak; di sini cukup gerakannya
+      tamu('a',[kind,aimNow()]);
+      if(state==='main'&&me.cool<=0&&['lob','smash','drop','net'].includes(kind)){
+        me.cool=.3;if(kind==='smash'&&me.jump<=0){me.jump=.6;SUARA.play('lompat')}
+        ayun(me,kind==='smash'?'tatas':kind==='net'?'tnet':B.y>1.9?'tatas':'tbawah',.45);
+      }
+      return;
+    }
+    perintah(me,kind,aimNow());
+  }
+  function perintah(a,kind,aim){
+    if(!state||state==='selesai')return;
     if(kind==='pendek'||kind==='panjang'||kind==='servis'){
-      if(servingNow()){const [x,z]=posisi(me);if(mode==='bebas'){serve(me,kind!=='pendek',aimNow())}else if(Math.hypot(me.x-x,me.z-z)<.6)serve(me,kind==='panjang',aimNow())}
-      else if(mode==='bebas'){state='siap';B.live=false;H=null;serve(me,kind==='panjang',aimNow())}
+      if(servingNow(a)){const [x,z]=posisi(a);if(mode==='bebas'){serve(a,kind!=='pendek',aim)}else if(a.jauh||Math.hypot(a.x-x,a.z-z)<.6)serve(a,kind==='panjang',aim)}
+      else if(mode==='bebas'){state='siap';B.live=false;H=null;serve(a,kind==='panjang',aim)}
       return;
     }
     if(kind==='lempar'){if(mode==='bebas')lempar();return}
-    if(state!=='main'||cool>0)return;
-    cool=.3;arm={kind,t:.5};
-    if(kind==='smash'){if(me.jump<=0){me.jump=.6;SUARA.play('lompat')}ayun(me,'tatas',.55)}
-    else ayun(me,kind==='net'?'tnet':B.y>1.9?'tatas':'tbawah',.4);
+    if(state!=='main'||a.cool>0||!['lob','smash','drop','net'].includes(kind))return;
+    // teman dari HP lain diberi waktu lebih longgar karena sinyal
+    a.cool=.3;a.arm={kind,t:a.jauh?1.3:.5,aim};
+    if(kind==='smash'){if(a.jump<=0){a.jump=.6;if(a===me)SUARA.play('lompat')}ayun(a,'tatas',.55)}
+    else ayun(a,kind==='net'?'tnet':B.y>1.9?'tatas':'tbawah',.4);
   }
 
   /* ---------- gerak ---------- */
@@ -9239,20 +9578,27 @@ const BULU=(()=>{
     const j=c.joy,k=c.keys;let f=-j.y,r=j.x;
     if(k.KeyW||k.ArrowUp)f+=1;if(k.KeyS||k.ArrowDown)f-=1;if(k.KeyD||k.ArrowRight)r+=1;if(k.KeyA||k.ArrowLeft)r-=1;
     let len=Math.hypot(f,r);
+    const d=dir(me.team),batas=z=>d>0?clamp(z,Z-9,Z-.35):clamp(z,Z+.35,Z+9);
     if(state==='siap'&&mode!=='bebas'){const [x,z]=posisi(me);walk(me,x,z,4.5,dt,true);return}
     if(len>.12){
       if(len>1){f/=len;r/=len;len=1}
       const want=4.6*len;me.v+=clamp(want-me.v,-30*dt,24*dt);me.go=false;
-      me.x=clamp(me.x-r/len*me.v*dt,X-HW-1,X+HW+1);me.z=clamp(me.z+f/len*me.v*dt,Z-9,Z-.35);
+      me.x=clamp(me.x-d*r/len*me.v*dt,X-HW-1,X+HW+1);me.z=batas(me.z+d*f/len*me.v*dt);
       me.amp+=(Math.min(1,me.v/3.2)-me.amp)*Math.min(1,dt*8);me.walk+=dt*(5+me.v*1.5);
-      turnTo(me,clamp(-r*.7,-.7,.7),dt);return;
+      turnTo(me,menghadap(me)+clamp(-r*.7,-.7,.7),dt);return;
     }
     // tanpa digeser, badan membantu mendekati kok
     if(state==='main'&&H&&H.p===me&&!H.keluar){
-      const z=clamp(H.z-.45,Z-9,Z-.35),x=H.x+.3;
+      const z=batas(H.z-d*.45),x=H.x+d*.3;
       if(me.go||Math.hypot(x-me.x,z-me.z)>.6){walk(me,x,z,4.2,dt,true);return}
     }
-    diam(me,dt);turnTo(me,0,dt);
+    diam(me,dt);turnTo(me,menghadap(me),dt);
+  }
+  // teman dari HP lain: posisinya kiriman, tinggal dihaluskan
+  function ikuti(a,dt){
+    const p=a.kiriman;if(!p)return;
+    const k=Math.hypot(p[0]-a.x,p[1]-a.z)>5?1:Math.min(1,dt*10);
+    a.x+=(p[0]-a.x)*k;a.z+=(p[1]-a.z)*k;a.face=p[2];a.walk+=dt*(5+a.amp*6);a.amp+=(p[3]-a.amp)*Math.min(1,dt*8);
   }
   function think(a,dt){
     if(state==='siap'){const [x,z]=posisi(a);walk(a,x,z,3.4,dt);return}
@@ -9264,7 +9610,7 @@ const BULU=(()=>{
   }
 
   /* ---------- tiap frame ---------- */
-  const inReach=(kind,p)=>B.live&&state==='main'&&B.last!==p.team&&B.z<Z+.25&&Math.hypot(B.x-p.x,B.z-p.z)<1.75&&B.y>=(kind==='smash'?1.85:.12)&&B.y<=(kind==='smash'?3.7:3.1);
+  const inReach=(kind,p)=>B.live&&state==='main'&&B.last!==p.team&&(B.z-Z)*dir(p.team)<.25&&Math.hypot(B.x-p.x,B.z-p.z)<1.75&&B.y>=(kind==='smash'?1.85:.12)&&B.y<=(kind==='smash'?3.7:3.1);
   function ballStep(dt){
     const prevZ=B.z,prevY=B.y;
     Object.assign(B,maju(B,dt));
@@ -9282,21 +9628,24 @@ const BULU=(()=>{
   }
   function step(dt){
     if(!state)return;
-    t+=dt;msgT-=dt;cool-=dt;cheer-=dt;
-    for(const a of players){a.animT-=dt;if(a.jump>0)a.jump-=dt;if(a!==me)think(a,dt)}
+    t+=dt;msgT-=dt;cheer-=dt;
+    if(tamu){stepTamu(dt);return}
+    for(const a of players){a.animT-=dt;a.cool-=dt;if(a.jump>0)a.jump-=dt;if(a.jauh){ikuti(a,dt);draw(a,a.npc,dt)}else if(a!==me)think(a,dt)}
     if(state==='siap'){
       B.live=false;
       const s=mode==='bebas'?me:server();
       if(s){B.x=s.x+(s.team?.35:-.35);B.y=1.05;B.z=s.z+dir(s.team)*.4;B.vx=0;B.vz=0;B.vy=-1}
-      if(s&&s!==me){wait-=dt;const [x,z]=posisi(s);if(wait<=0&&Math.hypot(s.x-x,s.z-z)<.35)serve(s,Math.random()<.5,null)}
+      if(s&&s!==me){wait-=dt;const [x,z]=posisi(s);
+        // kalau teman tidak juga menekan servis, diwakilkan
+        if(s.jauh?wait<=-8:wait<=0&&Math.hypot(s.x-x,s.z-z)<.35)serve(s,Math.random()<.5,null)}
     }else if(state==='main'){
       // langkah kecil supaya kok cepat tidak menembus raket atau net
       const n=Math.ceil(dt/.02);
       for(let i=0;i<n&&state==='main';i++){
         ballStep(dt/n);
         if(state!=='main')break;
-        if(arm&&me&&inReach(arm.kind,me)){const k=arm.kind;arm=null;touch(me,k,aimNow())}
-        if(H&&H.p!==me&&B.live){
+        for(const a of players)if(a.arm&&inReach(a.arm.kind,a)){const {kind,aim}=a.arm;a.arm=null;touch(a,kind,a===me?aimNow():aim);break}
+        if(H&&!manusia(H.p)&&B.live){
           const p=H.p,d=Math.hypot(B.x-p.x,B.z-p.z);
           if(side(B.z)===p.team&&B.last!==p.team&&B.vy<0&&d<1.55&&B.y<=H.h+.12&&B.y>.12){
             if(p.wild){p.wild=false;ayun(p,'tbawah');H=null;say(`😖 ${name(p)} luput`,1);continue}
@@ -9306,11 +9655,14 @@ const BULU=(()=>{
         }
       }
       // lawan melompat sebelum memukul di atas kepala
-      if(H&&H.p!==me&&H.h>2&&H.p.jump<=0){const q=predict(H.h);if(q&&q.t<.3&&Math.hypot(H.p.x-H.x,H.p.z-H.z)<1.3)H.p.jump=.6}
+      if(H&&!manusia(H.p)&&H.h>2&&H.p.jump<=0){const q=predict(H.h);if(q&&q.t<.3&&Math.hypot(H.p.x-H.x,H.p.z-H.z)<1.3)H.p.jump=.6}
     }else if(state==='poin'){
-      wait-=dt;if(wait<=0){state='siap';wait=1;arm=null}
+      wait-=dt;if(wait<=0){state='siap';wait=1;players.forEach(a=>{a.arm=null})}
     }
-    if(arm){arm.t-=dt;if(arm.t<=0)arm=null}
+    for(const a of players)if(a.arm){a.arm.t-=dt;if(a.arm.t<=0)a.arm=null}
+    gambarKok(dt);
+  }
+  function gambarKok(dt){
     // kok, bayangan, dan tanda jatuh
     kok.position.set(B.x,B.y,B.z);
     const v=new THREE.Vector3(-B.vx,-B.vy,-B.vz);if(v.lengthSq()>.01)kok.quaternion.slerp(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize()),Math.min(1,dt*14));
@@ -9352,8 +9704,9 @@ const BULU=(()=>{
     let pos,look;
     if(!me){pos=tall?[X+5.5,14,Z-13.5]:[X+6.8,7,Z-11];look=[X-.4,.4,Z+(tall?-.6:.4)]}
     else{
-      const x=X+(c.P.x-X)*(tall?.45:.3),fw=clamp((c.P.z-Z+9)/8.6,0,1);
+      const d=dir(me.team),x=X+d*(c.P.x-X)*(tall?.45:.3),fw=clamp((d*(c.P.z-Z)+9)/8.6,0,1);
       pos=tall?[x,11.6,Z-14.2+fw*.8]:[x,5.9,Z-12.9+fw*.8];look=tall?[x*.7+X*.3,.2,Z-2.6+fw]:[x*.6+X*.4,.5,Z-1.8+fw];
+      if(d<0)[pos,look]=[pos,look].map(v=>[2*X-v[0],v[1],2*Z-v[2]]);
     }
     const to=new THREE.Vector3(...pos),jauh=!lihat||cam.position.distanceTo(to)>12;
     cam.position.lerp(to,jauh?1:.07);
@@ -9371,7 +9724,7 @@ const BULU=(()=>{
     return servingNow()?['pendek','panjang']:['lob','smash','drop','net'];
   }
   function paint(){
-    const head=mode==='bebas'?`Latihan · beruntun ${streak} · rekor ${best}`:mode==='nonton'?`Tim A ${score[0]} - ${score[1]} Tim B`:`${mode==='ganda'?'Tim kita':'Kamu'} ${score[0]} - ${score[1]} Lawan`;
+    const k=me?me.team:0,head=mode==='bebas'?`Latihan · beruntun ${streak} · rekor ${best}`:mode==='nonton'?`Tim A ${score[0]} - ${score[1]} Tim B`:`${mode==='ganda'?'Tim kita':'Kamu'} ${score[k]} - ${score[1-k]} Lawan`;
     let line=msgT>0?msg:'',hint='';
     if(me){
       if(servingNow()&&mode!=='bebas')line=line||'Giliranmu servis: pendek atau panjang';
@@ -9394,8 +9747,84 @@ const BULU=(()=>{
     }
     for(const b of pad.children){b.classList.toggle('saran',b.dataset.k===hint);b.classList.toggle('kini',now&&b.dataset.k===hint)}
   }
+  /* ---------- main bareng ---------- */
+  const diTempat=(x,y,z)=>{const A=G1.AREA;return y<.4&&x>A.x1&&x<A.x2&&z>A.z1&&z<A.z2};
+  const mulaiBareng=(v,teman)=>begin(v.mode,11,teman);
+  const gerak=(uid,p)=>{const a=players.find(a=>a.jauh===uid);if(a&&Array.isArray(p)&&p.every(isFinite))a.kiriman=p};
+  function masukan(uid,k,d){const a=players.find(a=>a.jauh===uid);if(a&&k==='a'&&Array.isArray(d))perintah(a,d[0],d[1]||null)}
+  function keluar(uid){
+    const i=players.findIndex(a=>a.jauh===uid);if(i<0)return;
+    const a=players[i];
+    if(a.raket&&a.raket.parent)a.raket.parent.remove(a.raket);
+    players.splice(i,1);
+    const npc=mode==='ganda'&&c.npcs().find(n=>!n.riding&&!n.lomba&&n.state!=='jatuh');
+    const b=npc&&komputer(a.team,a.slot,npc);
+    if(!b){c.flash(`${a.nama} keluar, permainan selesai`);stop();return}
+    b.x=a.x;b.z=a.z;pasangRaket(b);if(H&&H.p===a)retarget();say(`${a.nama} keluar, diganti ${b.nama}`,2.5);
+  }
+  const r2=v=>Math.round(v*100)/100;
+  const posisiKu=()=>me?[r2(me.x),r2(me.z),r2(me.face),r2(me.amp)]:0;
+  function foto(){
+    if(!state)return null;
+    return{m:mode,tg:target,s:state,sc:score,sv:serving,gl:giliran,w:scoreWin,hs:state==='selesai'?hasil:0,ms:msgT>0?msg:'',
+      B:[B.x,B.y,B.z,B.vx,B.vy,B.vz].map(r2),L:B.live?1:0,l:B.last,
+      H:H?[players.indexOf(H.p),r2(H.h),r2(H.x),r2(H.z),H.keluar?1:0]:0,
+      p:players.map(a=>[a.team,a.slot,a.uid||a.nama,r2(a.x),r2(a.z),r2(a.face),r2(a.amp),r2(Math.max(0,a.jump)),a.animT>0?a.anim:'',r2(Math.max(0,a.animT)),a.animD])};
+  }
+  function cermin(v,f,uid,badan,kirim){
+    if(state||!f.p.some(q=>q[2]===uid))return;
+    daring=true;tamu=kirim;mode=f.m;target=f.tg;
+    const P=c.P;TUGAS.stop();BOR.stop();CHAT.close();HEWAN.drop();
+    if(c.me())c.me().r.root.rotation.x=0;
+    back={x:P.x,z:P.z,face:P.face};view={yaw:c.C.yaw,pitch:c.C.pitch,dist:c.C.dist};c.C.yaw=0;
+    saved=[];players=[];me=null;coach=null;lihat=null;
+    for(const q of f.p){
+      const [tm,slot,id]=q;let a;
+      if(id===uid){a=athlete(tm,null,slot);me=a;a.nama=c.name()}
+      else if(badan[id]){a=athlete(tm,badan[id],slot);a.nama=badan[id].name}
+      else{
+        const npc=c.npcs().find(n=>n.name===id&&!n.lomba&&!n.riding)||c.npcs().find(n=>!n.lomba&&!n.riding&&!f.p.some(o=>o[2]===n.name));
+        a=athlete(tm,npc,slot);a.nama=id;
+        if(npc){saved.push(c.take(npc));npc.lomba={mode:'bulu',act:(m,dt)=>draw(a,m,dt)}}
+      }
+      a.uid=id;a.x=q[3];a.z=q[4];a.face=q[5];players.push(a);
+    }
+    siapkan();
+    arm=null;streak=0;best=0;cheer=0;shownKey=null;msgT=0;H=null;state='siap';score=[0,0];B.live=false;
+    players.forEach(a=>{if(a===me||a.npc)pasangRaket(a)});
+    layar();terapkan(f);SUARA.play('menang');paint();
+  }
+  function terapkan(f){
+    if(!state||!tamu||!f)return;
+    const lama=state,terakhir=B.last;
+    state=f.s;score=f.sc;serving=f.sv;giliran=f.gl;scoreWin=f.w;
+    if(f.ms&&f.ms!==msg){msg=f.ms;msgT=1.8;if(state==='poin')SUARA.play(me&&f.w===me.team?'menang':'jeglek')}
+    const [x,y,z,vx,vy,vz]=f.B,dekat=B.live&&f.L&&Math.hypot(x-B.x,y-B.y,z-B.z)<2;
+    Object.assign(B,{x:dekat?(B.x+x)/2:x,y:dekat?(B.y+y)/2:y,z:dekat?(B.z+z)/2:z,vx,vy,vz,live:!!f.L,last:f.l});
+    if(f.L&&terakhir!==f.l)SUARA.play('klik');
+    f.p.forEach((q,i)=>{
+      const a=players[i];if(!a)return;
+      a.tim=q;
+      if(a!==me){if(q[7]>.05&&a.jump<=0)a.jump=q[7];if(q[8]&&(a.anim!==q[8]||a.animT<=0)){a.anim=q[8];a.animT=q[9];a.animD=q[10]}}
+    });
+    H=f.H&&players[f.H[0]]?{p:players[f.H[0]],h:f.H[1],x:f.H[2],z:f.H[3],keluar:!!f.H[4]}:null;
+    if(state==='selesai'&&lama!=='selesai'&&f.hs){hasil=f.hs;cheer=8;umumkan()}
+    else if(state!=='selesai'&&lama==='selesai'){el('jjBuluEnd').hidden=true;el('jjBuluPad').hidden=false}
+  }
+  function stepTamu(dt){
+    for(const a of players){
+      a.animT-=dt;a.cool-=dt;if(a.jump>0)a.jump-=dt;
+      if(a===me)continue;
+      const q=a.tim;
+      if(q){const k=Math.hypot(q[3]-a.x,q[4]-a.z)>5?1:Math.min(1,dt*10);a.x+=(q[3]-a.x)*k;a.z+=(q[4]-a.z)*k;a.face=q[5];a.amp+=(q[6]-a.amp)*Math.min(1,dt*8);a.walk+=dt*(5+a.amp*6)}
+      if(a.npc&&a.npc.daring)draw(a,a.npc,dt);
+    }
+    if(B.live&&state==='main'&&B.y>.1){Object.assign(B,maju(B,dt));if(B.y<.1)B.y=.1}
+    gambarKok(dt);
+  }
+
   const map=(x,X_,Z_)=>{if(state){x.fillStyle='#ffffff';x.beginPath();x.arc(X_(B.x),Z_(B.z),2.5,0,7);x.fill()}};
-  return{create,menu,begin,stop,again,step,player,camera,act,near,map,raketBaru,
+  return{create,menu,begin,stop,again,step,player,camera,act,near,map,raketBaru,diTempat,mulaiBareng,gerak,masukan,keluar,posisi:posisiKu,foto,cermin,terapkan,
     get active(){return !!state},get state(){return state},get score(){return score},get ball(){return B},get handler(){return H},get me(){return me},get players(){return players},get mode(){return mode}};
 })();
 /* ================= PETA BESAR: logo tempat, pencet tujuan, lalu dituntun ke sana ================= */
@@ -9928,7 +10357,9 @@ const KARTU=(()=>{
     sekop:'Dimulai dari 7 sekop. Taruh angka 7, atau kartu sambungan sejenis (naik atau turun). Tidak bisa jalan: tutup 1 kartu. Kartu yang ditutup jadi poin hukuman (As 1 sampai K 13). Poin paling kecil menang.',
     warna:'Cocokkan warna atau angka/simbol. Hitam: Ganti warna dan +4 bisa dimainkan kapan saja. Skip melewati lawan, Reverse membalik arah, +2 dan +4 membuat lawan berikutnya mengambil kartu dan dilewati. Kartu HITAM tidak boleh jadi kartu terakhir. Yang kartunya habis duluan menang.'};
   const UC=['#d92d2d','#f2b200','#1f9a4c','#1f66c8','#17181c'],UCN=['Merah','Kuning','Hijau','Biru'];
-  let c,state=null,G=null,sel=[],speed=1,showRules=false;
+  let c,state=null,G=null,sel=[],speed=1,showRules=false,aku=0,tamu=null,pilihWarna=null,hadiah=false;
+  const nm=p=>p.me&&!G.daring?'Kamu':p.name;
+  const saya=()=>G.players[aku];
   const el=id=>document.getElementById(id);
   const pick=a=>a[Math.floor(Math.random()*a.length)];
   const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -9980,11 +10411,8 @@ const KARTU=(()=>{
     c=ctx;
     addEventListener('keydown',e=>{if(!state||e.code==='Escape')return;e.preventDefault();e.stopImmediatePropagation()},true);
   }
-  const nearTable=()=>{
-    const P=c.P;if(state||P.y>1)return null;
-    for(const k in SPOT)if(Math.hypot(P.x-SPOT[k].x,P.z-SPOT[k].z)<2.7)return k;
-    return null;
-  };
+  const diMeja=(x,y,z)=>{if(y>1)return null;for(const k in SPOT)if(Math.hypot(x-SPOT[k].x,z-SPOT[k].z)<2.7)return k;return null};
+  const nearTable=()=>state?null:diMeja(c.P.x,c.P.y,c.P.z);
 
   /* ---------- pilih permainan dan lawan ---------- */
   function menu(){
@@ -9992,8 +10420,10 @@ const KARTU=(()=>{
     if(TUGAS.kind&&!TUGAS.done){c.flash('Selesaikan atau hentikan misi yang sedang jalan dulu');return}
     const here={x:c.P.x,z:c.P.z};
     const count=game=>WARGA.panel(`${NAMES[game]} · main berapa orang?`,[1,2,3].map(n=>[`${n+1} orang (kamu + ${n})`,()=>{WARGA.close();SINE.main('kartu',`${NAMES[game]} · ${n+1} orang`,()=>begin(game,n))}]),here,4);
-    if(table==='warna'){count('warna');return}
-    WARGA.panel('🃏 Kartu remi · pilih permainan',['41','poker','cangkul','samgong','sekop'].map(g=>[NAMES[g],()=>count(g)]),here,4);
+    const bareng=g=>BARENG.menu('kartu',{g,meja:table,t:NAMES[g]},here);
+    const pilihan=g=>ONLINE.aktif?WARGA.panel(NAMES[g],[['🤖 Lawan komputer',()=>count(g)],...bareng(g)],here,4):count(g);
+    if(table==='warna'){pilihan('warna');return}
+    WARGA.panel('🃏 Kartu remi · pilih permainan',['41','poker','cangkul','samgong','sekop'].map(g=>[NAMES[g],()=>pilihan(g)]),here,4);
   }
   function opponents(n,table){
     const at=table==='warna'?SPOT.warna:SPOT.remi;
@@ -10001,39 +10431,52 @@ const KARTU=(()=>{
     return c.npcs().filter(o=>!o.riding&&!o.lomba&&o.state!=='jatuh').map(o=>[Math.hypot(o.x-at.x,o.z-at.z),Math.random(),o])
       .sort((a,b)=>(a[0]<8?a[0]:8+a[1])-(b[0]<8?b[0]:8+b[1])).slice(0,n).map(a=>a[2].name);
   }
-  function begin(game,n,names){
-    if(state)stop();
+  function begin(game,n,names,teman){
+    if(state)stop(true);
     if(c.P.ride||c.P.climb||c.P.kite)return;
     names=names||opponents(n,game==='warna'?'warna':'remi');
     if(!names.length){c.flash('Tidak ada teman yang bisa diajak');return}
     TUGAS.stop();BOR.stop();CHAT.close();HEWAN.drop();
-    state='main';sel=[];showRules=false;
-    G={game,count:names.length,names,players:[{name:'Kamu',me:true},...names.map(name=>({name,me:false}))],turn:0,msg:'',log:'',over:false,round:0,say:{}};
-    G.players.forEach(p=>Object.assign(p,{hand:[],closed:[],wins:0,note:''}));
+    state='main';sel=[];showRules=false;aku=0;tamu=null;pilihWarna=null;
+    teman=teman||[];
+    const orang=teman.map(t=>({name:t.nama,me:false,human:true,uid:t.uid}));
+    G={game,count:orang.length+names.length,names,daring:orang.length>0,players:[{name:orang.length?c.name():'Kamu',me:true,human:true},...orang,...names.map(name=>({name,me:false,human:false}))],turn:0,msg:'',log:'',over:false,round:0,say:{}};
+    G.players.forEach(p=>Object.assign(p,{hand:[],closed:[],wins:0,note:'',sudah:false}));
     el('jj').classList.add('lomba');el('jjCard').hidden=false;
     SUARA.play('klik');
     DEAL[game]();
     render();next();
   }
-  function stop(){
+  function stop(ulang){
     if(!state)return;
-    state=null;G=null;sel=[];el('jj').classList.remove('lomba');el('jjCard').hidden=true;
+    state=null;G=null;sel=[];tamu=null;aku=0;el('jj').classList.remove('lomba');el('jjCard').hidden=true;
+    if(ulang!==true)BARENG.selesai('kartu');
   }
-  const again=()=>{if(!G)return;const {game,names}=G;stop();begin(game,names.length,names)};
+  const again=()=>{
+    if(!G||tamu)return;const {game,names}=G;
+    const teman=G.players.filter(p=>p.uid&&p.human).map(p=>({uid:p.uid,nama:p.name}));
+    stop(true);begin(game,names.length,names,teman);
+    if(G&&teman.length)G.daring=true;
+  };
 
   // jeda giliran lawan; dibatalkan kalau meja sudah ditutup
   function later(fn,ms){const token=G;setTimeout(()=>{if(G===token&&state&&!G.over)fn()},ms*speed)}
   const cur=()=>G.players[G.turn];
   const draw=(p,n=1)=>{let got=0;for(;got<n;got++){if(!G.stock.length&&G.game==='warna'&&G.pile.length>1){const top=G.pile.pop();G.stock=shuffle(G.pile);G.pile=[top]}if(!G.stock.length)break;p.hand.push(G.stock.pop())}return got};
-  function say(p,text){G.say[p.name]=text;const o=c.npcs().find(n=>n.name===p.name);if(o){o.say=text;o.talk=2}}
+  function say(p,text){if(p.human)return;G.say[p.name]=text;const o=c.npcs().find(n=>n.name===p.name);if(o){o.say=text;o.talk=2}}
   function finish(winners,line){
     G.over=true;
-    const iwin=winners.some(p=>p.me),prize=10+5*G.count;
-    if(iwin){c.data().k+=prize;c.save();SUARA.play('menang');SUARA.say(`Selamat, ${c.name()} menang!`,'Pak ronde',1,true)}else SUARA.play('jeglek');
-    const who=winners.map(p=>p.name).join(' & ');
-    G.result=(iwin?`🏆 Kamu menang! +${prize}🪙`:`😅 ${who} menang. Coba lagi!`)+(line?'\n'+line:'');
-    G.players.filter(p=>!p.me).forEach(p=>say(p,winners.includes(p)?pick(['Yes, aku menang!','Rezeki anak rajin!']):pick(['Seru, lagi yuk!','Wah, kurang dikit!','Selamat ya!'])));
+    G.pemenang=winners.map(p=>G.players.indexOf(p));G.garis=line||'';
+    rayakan();
+    G.players.filter(p=>!p.human).forEach(p=>say(p,winners.includes(p)?pick(['Yes, aku menang!','Rezeki anak rajin!']):pick(['Seru, lagi yuk!','Wah, kurang dikit!','Selamat ya!'])));
     render();
+  }
+
+  // hasil ditulis menurut kursi masing-masing
+  function rayakan(){
+    const menang=G.pemenang.includes(aku),prize=10+5*G.count,who=G.pemenang.map(i=>G.players[i].name).join(' & ');
+    if(menang){c.data().k+=prize;c.save();SUARA.play('menang');SUARA.say(`Selamat, ${c.name()} menang!`,'Pak ronde',1,true)}else SUARA.play('jeglek');
+    G.result=(menang?`🏆 Kamu menang! +${prize}🪙`:`😅 ${who} menang. Coba lagi!`)+(G.garis?'\n'+G.garis:'');
   }
 
   /* ---------- aturan tiap permainan ---------- */
@@ -10045,7 +10488,7 @@ const KARTU=(()=>{
     sekop(){
       const d=deck52();d.forEach((x,i)=>G.players[i%G.players.length].hand.push(x));G.players.forEach(p=>p.hand.sort(bySuit));
       G.rows=[null,null,null,null];G.turn=G.players.findIndex(p=>p.hand.some(x=>x.s===0&&x.r===7));
-      G.log=`${G.players[G.turn].me?'Kamu':G.players[G.turn].name} pegang 7♠, jalan duluan`;
+      G.log=`${nm(G.players[G.turn])} pegang 7♠, jalan duluan`;
     },
     warna(){
       G.stock=deckColor();G.players.forEach(p=>{draw(p,7);p.hand.sort(byColor)});
@@ -10058,13 +10501,13 @@ const KARTU=(()=>{
   const fromDrop=()=>{const from=(G.turn-1+G.players.length)%G.players.length,d=G.drop[from];return d[d.length-1]&&{from,card:d[d.length-1]}};
   function take41(src){
     const p=cur();if(G.phase!=='ambil')return;
-    if(src==='drop'){const f=fromDrop();if(!f)return;G.drop[f.from].pop();p.hand.push(f.card);G.log=`${p.me?'Kamu':p.name} mengambil ${label(f.card)} dari buangan`}
-    else{if(!draw(p))return;G.log=`${p.me?'Kamu':p.name} mengambil dari tumpukan`}
+    if(src==='drop'){const f=fromDrop();if(!f)return;G.drop[f.from].pop();p.hand.push(f.card);G.log=`${nm(p)} mengambil ${label(f.card)} dari buangan`}
+    else{if(!draw(p))return;G.log=`${nm(p)} mengambil dari tumpukan`}
     p.hand.sort(bySuit);G.phase='buang';sel=[];SUARA.play('klik');
   }
   function drop41(card){
     const p=cur(),i=p.hand.indexOf(card);if(G.phase!=='buang'||i<0)return;
-    p.hand.splice(i,1);G.drop[G.turn].push(card);G.log=`${p.me?'Kamu':p.name} membuang ${label(card)}`;sel=[];SUARA.play('klik');
+    p.hand.splice(i,1);G.drop[G.turn].push(card);G.log=`${nm(p)} membuang ${label(card)}`;sel=[];SUARA.play('klik');
     if(score41(p.hand)>=41){end41(p,'41 pas!');return}
     if(!G.stock.length){end41(null,'Tumpukan habis');return}
     G.phase='ambil';pass();
@@ -10092,7 +10535,7 @@ const KARTU=(()=>{
   /* --- poker --- */
   function pokerRound(){
     G.round++;G.stock=deck52();G.reveal=false;G.phase='tukar';sel=[];
-    G.players.forEach(p=>{p.hand=[];draw(p,5);p.hand.sort((a,b)=>high(b)-high(a));p.note=''});
+    G.players.forEach(p=>{p.hand=[];draw(p,5);p.hand.sort((a,b)=>high(b)-high(a));p.note='';p.sudah=false;p.pilih=null});
     G.turn=0;G.log='Pilih kartu yang mau ditukar, lalu tekan tombolnya';
   }
   function botKeep(h){
@@ -10102,15 +10545,20 @@ const KARTU=(()=>{
     for(let s=0;s<4;s++){const f=h.filter(x=>x.s===s);if(f.length===4)return f}
     return[...h].sort((a,b)=>high(b)-high(a)).slice(0,2);
   }
+  const menunggu=()=>G.players.filter(p=>p.human&&!p.sudah);
   function exchange(){
-    if(G.phase!=='tukar')return;
-    const me=G.players[0];
+    const me=saya();if(G.phase!=='tukar'||me.sudah)return;
+    me.sudah=true;me.pilih=sel.slice();sel=[];
+    if(menunggu().length){G.log=`${me.name} sudah. Menunggu ${menunggu().map(p=>p.name).join(', ')}`;return}
+    tukarSemua();
+  }
+  function tukarSemua(){
     G.players.forEach(p=>{
-      const out=p.me?sel.slice():p.hand.filter(x=>!botKeep(p.hand).includes(x));
+      const out=p.human?p.pilih||[]:p.hand.filter(x=>!botKeep(p.hand).includes(x));
       p.hand=p.hand.filter(x=>!out.includes(x));draw(p,out.length);p.hand.sort((a,b)=>high(b)-high(a));
-      if(!p.me)say(p,out.length?`Tukar ${out.length}`:'Aku tahan');
+      say(p,out.length?`Tukar ${out.length}`:'Aku tahan');
     });
-    sel=[];G.phase='hitung';G.log=me.hand.length?'Kartu dibuka...':'';SUARA.play('ayun');
+    sel=[];G.phase='hitung';G.log='Kartu dibuka...';SUARA.play('ayun');
     later(()=>{showdown(pokerValue,v=>HANDS[v[0]]);render()},900);
   }
   function showdown(value,name){
@@ -10128,13 +10576,18 @@ const KARTU=(()=>{
 
   /* --- samgong --- */
   function samRound(){
-    G.round++;G.stock=deck52();G.reveal=false;G.phase='buka';G.peek=false;
-    G.players.forEach(p=>{p.hand=[];draw(p,3);p.note=''});
+    G.round++;G.stock=deck52();G.reveal=false;G.phase='buka';
+    G.players.forEach(p=>{p.hand=[];draw(p,3);p.note='';p.sudah=false});
     G.turn=0;G.log='Tekan Buka kartu';
   }
   function openSam(){
-    if(G.phase!=='buka')return;
-    G.peek=true;G.phase='hitung';G.log='Semua membuka kartu...';SUARA.play('klik');
+    const me=saya();if(G.phase!=='buka'||me.sudah)return;
+    me.sudah=true;SUARA.play('klik');
+    if(menunggu().length){G.log=`Menunggu ${menunggu().map(p=>p.name).join(', ')} membuka kartu`;return}
+    bukaSemua();
+  }
+  function bukaSemua(){
+    G.phase='hitung';G.log='Semua membuka kartu...';
     later(()=>{showdown(samValue,samName);render()},900);
   }
   const nextRound=()=>{if(!G||G.phase!=='lanjut')return;(G.game==='poker'?pokerRound:samRound)();render()};
@@ -10146,7 +10599,7 @@ const KARTU=(()=>{
   function playTrick(card){
     const p=cur(),i=p.hand.indexOf(card);if(i<0||!canCangkul(p,card)||G.phase==='jeda')return;
     p.hand.splice(i,1);G.trick.push({who:G.turn,card});sel=[];SUARA.play('klik');
-    G.log=`${p.me?'Kamu':p.name} mengeluarkan ${label(card)}`;
+    G.log=`${nm(p)} mengeluarkan ${label(card)}`;
     if(!p.hand.length){finish([p],'Kartunya habis duluan');return}
     if(++G.plays>600){const m=Math.min(...G.players.map(o=>o.hand.length));finish(G.players.filter(o=>o.hand.length===m),'Kartu paling sedikit');return}
     stepTrick();
@@ -10164,11 +10617,11 @@ const KARTU=(()=>{
   }
   function dig(){
     const p=cur();if(G.phase==='jeda'||hasSuit(p))return;
-    if(G.stock.length){draw(p);p.hand.sort(bySuit);G.log=`${p.me?'Kamu':p.name} mencangkul`;SUARA.play('ayun');return}
+    if(G.stock.length){draw(p);p.hand.sort(bySuit);G.log=`${nm(p)} mencangkul`;SUARA.play('ayun');return}
     // tumpukan habis: ambil semua kartu di meja
     const best=G.trick.reduce((a,b)=>b.card.s===G.trick[0].card.s&&high(b.card)>high(a.card)?b:a);
     p.hand.push(...G.trick.map(t=>t.card));p.hand.sort(bySuit);G.trick=[];
-    G.log=`${p.me?'Kamu':p.name} mengambil kartu di meja`;G.lead=G.turn=best.who;SUARA.play('jeglek');
+    G.log=`${nm(p)} mengambil kartu di meja`;G.lead=G.turn=best.who;SUARA.play('jeglek');
     render();next();
   }
   function botCangkul(){
@@ -10190,8 +10643,8 @@ const KARTU=(()=>{
     const p=cur(),i=p.hand.indexOf(card);if(i<0)return;
     const any=p.hand.some(fits);if(any&&!fits(card))return;
     p.hand.splice(i,1);sel=[];SUARA.play('klik');
-    if(any){const row=G.rows[card.s];G.rows[card.s]=row?[Math.min(row[0],card.r),Math.max(row[1],card.r)]:[7,7];G.log=`${p.me?'Kamu':p.name} menaruh ${label(card)}`}
-    else{p.closed.push(card);G.log=`${p.me?'Kamu':p.name} menutup 1 kartu`;if(!p.me)say(p,'Tutup dulu')}
+    if(any){const row=G.rows[card.s];G.rows[card.s]=row?[Math.min(row[0],card.r),Math.max(row[1],card.r)]:[7,7];G.log=`${nm(p)} menaruh ${label(card)}`}
+    else{p.closed.push(card);G.log=`${nm(p)} menutup 1 kartu`;say(p,'Tutup dulu')}
     if(G.players.every(o=>!o.hand.length)){
       const pts=G.players.map(o=>sum(o.closed.map(x=>x.r))),m=Math.min(...pts);
       G.players.forEach((o,k)=>o.note=`hukuman ${pts[k]}`);G.reveal=true;
@@ -10217,7 +10670,7 @@ const KARTU=(()=>{
     const p=cur(),i=p.hand.indexOf(card);if(i<0||!playable(p,card)||G.drawn&&G.drawn!==card)return;
     if(card.c===4&&color===undefined){G.choose=card;render();return}
     p.hand.splice(i,1);G.pile.push(card);G.color=card.c===4?color:card.c;G.choose=G.drawn=null;sel=[];SUARA.play('klik');
-    G.log=`${p.me?'Kamu':p.name}: ${label(card)}${card.c===4?' → '+UCN[color]:''}`;
+    G.log=`${nm(p)}: ${label(card)}${card.c===4?' → '+UCN[color]:''}`;
     if(!p.hand.length){finish([p],'Kartunya habis duluan');return}
     if(p.hand.length===1)say(p,'Sisa satu!');
     let hop=1;
@@ -10225,7 +10678,7 @@ const KARTU=(()=>{
     else if(card.v==='skip')hop=2;
     else if(card.v==='+2'||card.v==='+4'){
       const v=G.players[seatAfter(1)],n=card.v==='+2'?2:4;draw(v,n);v.hand.sort(byColor);hop=2;
-      G.log+=` · ${v.me?'Kamu':v.name} ambil ${n}`;if(!v.me)say(v,pick(['Aduh!','Waduh, nambah lagi','Awas ya!']));SUARA.play('jeglek');
+      G.log+=` · ${nm(v)} ambil ${n}`;say(v,pick(['Aduh!','Waduh, nambah lagi','Awas ya!']));SUARA.play('jeglek');
     }
     G.turn=seatAfter(hop);render();next();
   }
@@ -10233,8 +10686,8 @@ const KARTU=(()=>{
     const p=cur();if(G.drawn||G.choose)return;
     const got=draw(p);
     if(got){
-      const x=p.hand[p.hand.length-1];p.hand.sort(byColor);G.log=`${p.me?'Kamu':p.name} mengambil 1 kartu`;SUARA.play('ayun');
-      if(playable(p,x)){G.drawn=x;if(p.me)G.log='Kartu yang diambil bisa dimainkan, atau Lewati';return}
+      const x=p.hand[p.hand.length-1];p.hand.sort(byColor);G.log=`${nm(p)} mengambil 1 kartu`;SUARA.play('ayun');
+      if(playable(p,x)){G.drawn=x;if(!G.daring&&p.me)G.log='Kartu yang diambil bisa dimainkan, atau Lewati';return}
     }
     passColor();
   }
@@ -10253,20 +10706,20 @@ const KARTU=(()=>{
   /* ---------- giliran ---------- */
   function pass(){G.turn=(G.turn+1)%G.players.length;render();next()}
   function next(){
-    if(!state||G.over||G.game==='poker'||G.game==='samgong')return;
-    if(cur().me)return;
+    if(!state||tamu||G.over||G.game==='poker'||G.game==='samgong')return;
+    if(cur().human)return;
     const run={'41':bot41,cangkul:botCangkul,sekop:botSeven,warna:botColor}[G.game];
     later(run,800);
   }
-  const myTurn=()=>state&&!G.over&&G.turn===0&&G.phase!=='jeda';
+  const myTurn=()=>state&&!G.over&&G.turn===aku&&G.phase!=='jeda';
 
   /* ---------- kartu mana yang bisa dipilih ---------- */
   function canTap(x){
-    if(!myTurn())return false;
-    const me=G.players[0];
+    if(!myTurn()&&!((G.game==='poker')&&G.phase==='tukar'&&!G.over))return false;
+    const me=saya();
     switch(G.game){
       case'41':return G.phase==='buang';
-      case'poker':return G.phase==='tukar';
+      case'poker':return G.phase==='tukar'&&!me.sudah;
       case'cangkul':return canCangkul(me,x);
       case'sekop':return me.hand.some(fits)?fits(x):true;
       case'warna':return !G.choose&&playable(me,x)&&(!G.drawn||G.drawn===x);
@@ -10281,17 +10734,21 @@ const KARTU=(()=>{
   }
   function go(){
     const x=sel[0];if(!x||!myTurn())return;
+    if(tamu){
+      if(G.game==='warna'&&x.c===4){pilihWarna=x;render();return}
+      tamu('go',[x.id]);sel=[];render();return;
+    }
     if(G.game==='41'){drop41(x);render();return}
     if(G.game==='cangkul')playTrick(x);else if(G.game==='sekop')playSeven(x);else if(G.game==='warna')playColor(x);
     if(state)render();
   }
   function actions(){
     if(!state)return[];
-    if(G.over)return[['again','🔁 Bagi ulang',again],['quit','✕ Selesai',stop,'warn']];
-    const me=G.players[0],list=[],one=sel[0];
+    if(G.over)return tamu?[['quit','✕ Keluar',stop,'warn']]:[['again','🔁 Bagi ulang',again],['quit','✕ Selesai',stop,'warn']];
+    const me=saya(),list=[],one=sel[0];
     if(G.phase==='lanjut')return[['next','▶️ Ronde berikutnya',nextRound]];
-    if(G.game==='poker'){if(G.phase==='tukar')list.push(['swap',sel.length?`🔄 Tukar ${sel.length} kartu`:'✋ Tahan semua',exchange]);return list}
-    if(G.game==='samgong'){if(G.phase==='buka')list.push(['open','👀 Buka kartu',openSam]);return list}
+    if(G.game==='poker'){if(G.phase==='tukar'&&!me.sudah)list.push(['swap',sel.length?`🔄 Tukar ${sel.length} kartu`:'✋ Tahan semua',exchange]);return list}
+    if(G.game==='samgong'){if(G.phase==='buka'&&!me.sudah)list.push(['open','👀 Buka kartu',openSam]);return list}
     if(!myTurn())return list;
     if(G.game==='41'){
       if(G.phase==='ambil'){
@@ -10306,6 +10763,7 @@ const KARTU=(()=>{
       if(one)list.push(['go',me.hand.some(fits)?`Taruh ${label(one)}`:`Tutup ${label(one)}`,go]);
     }else if(G.game==='warna'){
       if(G.choose)return[...UCN.map((n,i)=>['color'+i,n,()=>{playColor(G.choose,i);if(state)render()},'c'+i]),['cancel','✕ Batal',()=>{G.choose=null;render()},'warn']];
+      if(tamu&&pilihWarna)return[...UCN.map((n,i)=>['color'+i,n,()=>{tamu('color'+i,[pilihWarna.id]);pilihWarna=null;sel=[];render()},'c'+i]),['cancel','✕ Batal',()=>{pilihWarna=null;render()},'warn']];
       if(one)list.push(['go',`Mainkan ${label(one)}`,go]);
       if(G.drawn)list.push(['pass','⏭️ Lewati',passColor,'warn']);
       else list.push(['take','➕ Ambil 1',()=>{drawColor();if(state)render()},'warn']);
@@ -10332,15 +10790,15 @@ const KARTU=(()=>{
   const div=(cls,text)=>{const d=document.createElement('div');d.className=cls;if(text!==undefined)d.textContent=text;return d};
   function render(){
     if(!state)return;
-    const me=G.players[0],rounds=G.game==='poker'||G.game==='samgong';
+    const me=saya(),rounds=G.game==='poker'||G.game==='samgong';
     el('jjCardTitle').textContent=NAMES[G.game]+(rounds?` · ronde ${G.round}`:'');
     el('jjCardRules').textContent=RULES[G.game];el('jjCardRules').hidden=!showRules;
     // lawan
     const top=el('jjCardFoes');top.innerHTML='';
-    G.players.slice(1).forEach((p,k)=>{
-      const box=div('lawan'+(!rounds&&!G.over&&G.turn===k+1?' giliran':''));
+    G.players.map((p,i)=>G.players[(aku+i)%G.players.length]).slice(1).forEach(p=>{
+      const box=div('lawan'+(!rounds&&!G.over&&G.players[G.turn]===p?' giliran':''));
       box.appendChild(div('nama',p.name));
-      const info=rounds?`menang ${p.wins}`:`${p.hand.length} kartu${G.game==='sekop'?' · tutup '+p.closed.length:''}`;
+      const info=rounds?`menang ${p.wins}`:`${p.hand.length} kartu${G.game==='sekop'?' · tutup '+p.closed.length:''}`+(G.daring&&p.human?' · 👤':'');
       box.appendChild(div('info',p.note?`${info} · ${p.note}`:info));
       const row=div('mini');
       if(G.reveal&&p.hand.length)p.hand.forEach(x=>row.appendChild(face(x)));
@@ -10373,26 +10831,94 @@ const KARTU=(()=>{
     // keterangan, tombol, kartu sendiri
     const mine=G.game==='41'?`Nilaimu ${score41(me.hand.length>4?me.hand.slice(0):me.hand)}`:G.game==='sekop'?`Hukumanmu ${sum(me.closed.map(x=>x.r))}`:me.note||'';
     el('jjCardMsg').textContent=G.over?G.result:G.log;
-    el('jjCardTurn').textContent=G.over?'':rounds?mine:(G.turn===0?'👉 Giliranmu':`Giliran ${cur().name}`)+(mine?' · '+mine:'');
-    if(G.game==='41'&&me.hand.length>4)el('jjCardTurn').textContent='👉 Pilih 1 kartu untuk dibuang';
-    if(G.game==='warna'&&!G.over&&G.turn===0&&me.hand.length===1&&me.hand[0].c===4)el('jjCardTurn').textContent='⚫ Kartu hitam tidak boleh terakhir, ambil 1 kartu';
+    el('jjCardTurn').textContent=G.over?'':rounds?mine:(G.turn===aku?'👉 Giliranmu':`Giliran ${cur().name}`)+(mine?' · '+mine:'');
+    if(G.game==='41'&&me.hand.length>4&&G.turn===aku)el('jjCardTurn').textContent='👉 Pilih 1 kartu untuk dibuang';
+    if(G.game==='warna'&&!G.over&&G.turn===aku&&me.hand.length===1&&me.hand[0].c===4)el('jjCardTurn').textContent='⚫ Kartu hitam tidak boleh terakhir, ambil 1 kartu';
     const acts=el('jjCardActs');acts.innerHTML='';
     actions().forEach(([key,text,fn,cls])=>{
       const b=document.createElement('button');b.type='button';b.dataset.a=key;b.textContent=text;b.className=cls||'';
-      b.addEventListener('click',fn);acts.appendChild(b);
+      b.addEventListener('click',()=>{
+        // teman yang menumpang hanya mengirim tombolnya ke tuan rumah
+        if(tamu&&!['quit','cancel','go'].includes(key)&&!key.startsWith('color')){tamu(key,sel.map(x=>x.id));sel=[];render();return}
+        fn();
+        if(!tamu&&state)render();
+      });acts.appendChild(b);
     });
     const hand=el('jjCardHand');hand.innerHTML='';
     hand.classList.toggle('banyak',me.hand.length>14);
     me.hand.forEach(x=>{
-      const hidden=G.game==='samgong'&&!G.peek;
+      const hidden=G.game==='samgong'&&!me.sudah&&!G.reveal;
       const ok=canTap(x),d=face(hidden?null:x,(sel.includes(x)?'pilih ':'')+(!hidden&&myTurn()&&!ok&&(G.game==='cangkul'||G.game==='sekop'||G.game==='warna')?'redup':''));
       d.dataset.id=x.id;d.addEventListener('click',()=>tap(x));hand.appendChild(d);
     });
   }
   const rules=()=>{showRules=!showRules;if(state)render()};
   const option=()=>nearTable();
-  return{create,menu,begin,stop,again,rules,nearTable:option,tap,go,actions,score41,pokerValue,samValue,HANDS,
-    get active(){return !!state},get game(){return G},get sel(){return sel},
+
+  /* ---------- main bareng ---------- */
+  function mulaiBareng(v,teman,bot){
+    const names=bot?opponents(bot+teman.length,v.meja).filter(n=>!teman.some(t=>t.nama===n)).slice(0,bot):[];
+    begin(v.g,names.length,names.length?names:[],teman);
+  }
+  // keadaan meja yang dikirim ke teman
+  function foto(){
+    if(!state)return null;
+    const buka=G.reveal||G.over;
+    return{g:G.game,n:G.count,t:G.turn,lg:G.log,o:G.over?1:0,rd:G.round,ph:G.phase,rv:G.reveal?1:0,ld:G.lead,tr:G.trick,rw:G.rows,cl:G.color,dr:G.dir,
+      dn:G.drawn?G.drawn.id:null,pm:G.pemenang,gr:G.garis,st:G.stock?G.stock.length:0,
+      dp:G.drop&&G.drop.map(d=>d.slice(-1)),pl:G.pile&&G.pile.slice(-1),
+      p:G.players.map(p=>({n:p.name,u:p.me?'host':p.uid||'',h:p.human?1:0,w:p.wins,no:p.note,s:p.sudah?1:0,
+        k:p.human||buka?p.hand:p.hand.length,c:p.human||buka?p.closed:p.closed.length}))};
+  }
+  const isi=v=>Array.isArray(v)?v:Array.from({length:v||0},()=>({}));
+  function terapkan(f){
+    if(!state||!tamu||!f)return;
+    const baru=f.o&&!G.over,giliranku=f.t===aku&&G.turn!==aku,dulu=sel.map(x=>x.id);
+    Object.assign(G,{game:f.g,count:f.n,turn:f.t,log:f.lg,over:!!f.o,round:f.rd,phase:f.ph,reveal:!!f.rv,lead:f.ld,trick:f.tr,rows:f.rw,color:f.cl,dir:f.dr,pemenang:f.pm,garis:f.gr,stock:Array(f.st),drop:f.dp,pile:f.pl});
+    G.players=f.p.map((p,i)=>({name:p.n,me:i===aku,human:!!p.h,wins:p.w,note:p.no,sudah:!!p.s,hand:isi(p.k),closed:isi(p.c)}));
+    const me=saya();
+    G.drawn=f.dn===null?null:me.hand.find(x=>x.id===f.dn)||null;G.choose=null;
+    sel=me.hand.filter(x=>dulu.includes(x.id));
+    if(pilihWarna&&!me.hand.some(x=>x.id===pilihWarna.id))pilihWarna=null;
+    if(baru)rayakan();else if(G.over){const m=G.pemenang.includes(aku),prize=10+5*G.count;G.result=(m?`🏆 Kamu menang! +${prize}🪙`:`😅 ${G.pemenang.map(i=>G.players[i].name).join(' & ')} menang. Coba lagi!`)+(G.garis?'\n'+G.garis:'')}
+    if(giliranku)SUARA.play('koin');
+    render();
+  }
+  function cermin(v,f,uid,badan,kirim){
+    const k=f.p.findIndex(p=>p.u===uid);if(k<0)return;
+    if(state)stop(true);
+    TUGAS.stop();BOR.stop();CHAT.close();HEWAN.drop();
+    state='main';sel=[];showRules=false;aku=k;tamu=kirim;pilihWarna=null;
+    G={game:f.g,names:[],daring:true,players:[],say:{},over:false,turn:-1};
+    el('jj').classList.add('lomba');el('jjCard').hidden=false;
+    terapkan(f);
+  }
+  // tombol dari teman dijalankan atas nama kursinya
+  function masukan(uid,key,ids){
+    if(!state||tamu)return;
+    const k=G.players.findIndex(p=>p.uid===uid&&p.human);if(k<0)return;
+    const simpan=sel,warna=G.choose;
+    aku=k;G.choose=null;
+    sel=(Array.isArray(ids)?ids:[]).map(id=>G.players[k].hand.find(x=>x.id===id)).filter(Boolean);
+    if(key==='go'){if(sel.length===1&&canTap(sel[0]))go()}
+    else if(key.startsWith('color')){if(sel[0]&&myTurn()){playColor(sel[0],+key.slice(5))}}
+    else if(!['again','quit','cancel'].includes(key)){const a=actions().find(x=>x[0]===key);if(a)a[2]()}
+    aku=0;sel=simpan.filter(x=>G&&G.players[0].hand.includes(x));
+    if(state){G.choose=warna&&G.players[0].hand.includes(warna)?warna:null;render()}
+  }
+  // teman keluar: kursinya diteruskan komputer
+  function keluar(uid){
+    if(!state||tamu)return;
+    const p=G.players.find(p=>p.uid===uid);if(!p)return;
+    p.human=false;p.uid=null;G.log=`${p.name} keluar, diteruskan komputer`;
+    if(G.over){render();return}
+    if(G.game==='poker'&&G.phase==='tukar'&&!menunggu().length)tukarSemua();
+    else if(G.game==='samgong'&&G.phase==='buka'&&!menunggu().length)bukaSemua();
+    else if(cur()===p)next();
+    render();
+  }
+  return{create,menu,begin,stop,again,rules,nearTable:option,diMeja,mulaiBareng,foto,terapkan,cermin,masukan,keluar,tap,go,actions,score41,pokerValue,samValue,HANDS,
+    get active(){return !!state},get game(){return G},get sel(){return sel},get kursi(){return aku},
     set speed(v){speed=v},
     // dipakai pengujian: jalankan satu langkah otomatis untuk pemain
     auto(){
@@ -10405,7 +10931,7 @@ const KARTU=(()=>{
       if(has('color0')){has('color0')[2]();return true}
       if(has('stock')){has('stock')[2]();return true}
       if(has('dig')){has('dig')[2]();return true}
-      const ok=G.players[0].hand.filter(canTap);
+      const ok=saya().hand.filter(canTap);
       if(ok.length){const x=pick(ok);sel=[x];go();return true}
       if(has('pass')){has('pass')[2]();return true}
       if(has('take')){has('take')[2]();return true}
@@ -10795,8 +11321,13 @@ const NET=(()=>{
     await mesin();
     room=kode;root=db.ref('rooms/'+room);db.goOnline();
     await batas(new Promise((ok,gagal)=>{
-      let sisa=3;const sudah=new Set();
-      ['p','seat','char'].forEach(k=>{
+      let sisa=3;const sudah=new Set(),rp=root.child('p');
+      rp.once('value').then(()=>{if(!--sisa)ok()},gagal);
+      // data pemain: hanya yang berubah yang diolah (lebih ringan daripada membaca semuanya tiap kali)
+      const satu=s=>{data.p[s.key]=s.val();hooks.gerak&&hooks.gerak(s.key,data.p[s.key])};
+      dengar(rp,'child_added',satu);dengar(rp,'child_changed',satu);
+      dengar(rp,'child_removed',s=>{delete data.p[s.key];hooks.ruang&&hooks.ruang('p')});
+      ['seat','char'].forEach(k=>{
         const ref=root.child(k),cb=ref.on('value',s=>{data[k]=s.val()||{};if(!sudah.has(k)){sudah.add(k);if(!--sisa)ok()}hooks.ruang&&hooks.ruang(k)},gagal);
         subs.push(()=>ref.off('value',cb));
       });
@@ -10884,7 +11415,7 @@ const NET=(()=>{
 /* ================= MAIN ONLINE TAHAP 1: lihat pemain lain, nonton, chat, foto bareng ================= */
 const ONLINE=(()=>{
   let c=null,jalan=false,nick='',orang=new Map(),boneka=new Map(),bangku=[],benda=new Map(),kendaraan=new Map(),
-    kirimT=0,lama='',tonton=null,sudutNonton=0,tab='chat',belum=0,chat=[],buku=[],bolehKena=false,
+    kirimT=0,lama={},tonton=null,sudutNonton=0,tab='chat',belum=0,chat=[],buku=[],bolehKena=false,
     ucap='',ucapT=0,pukulN=null,tabrakT=0,kumpul=null,jepret=false,rosterT=0,daftarT=0,kembali=null,prefab=null;
   const el=id=>document.getElementById(id);
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -10962,9 +11493,10 @@ const ONLINE=(()=>{
 
   /* ---------- kejadian dari server ---------- */
   const hooks={
+    gerak:(id,p)=>catat(id,p),
     ruang:()=>{if(!jalan)tandai()},
     koneksi:v=>{if(jalan)c.flash(v?'🌐 Tersambung lagi':'📡 Koneksi putus, menyambung lagi…')},
-    pulih:()=>{lama=''},   // kirim ulang posisi setelah tersambung lagi
+    pulih:()=>{lama={}},   // kirim ulang posisi setelah tersambung lagi
     hilang:()=>{if(jalan)c.flash('🚫 Karaktermu sudah diambil orang lain. Keluar lalu masuk lagi')},
     chat:(m,baru)=>{
       chat.push(m);if(chat.length>40)chat.shift();
@@ -11001,9 +11533,47 @@ const ONLINE=(()=>{
 
   /* ---------- mulai & selesai ---------- */
   function create(ctx){c=ctx}
+
+  /* ---------- gerak halus: posisi diputar ulang dengan sedikit jeda, bukan dikejar ---------- */
+  const jejak=new Map();
+  function catat(id,p){
+    if(!p||id===NET.uid||typeof p.t!=='number'||p.x===undefined)return;
+    let J=jejak.get(id);if(!J)jejak.set(id,J={buf:[],d:[],off:null,target:0,jam:0});
+    const akhir=J.buf[J.buf.length-1];
+    if(akhir&&akhir.t===p.t)return;
+    if(akhir&&p.t<akhir.t){J.buf=[];J.d=[];J.off=null}          // halaman pengirim dimuat ulang
+    // jeda putar menyesuaikan internet: makin tidak teratur kirimannya, makin panjang jedanya
+    J.d.push(performance.now()-p.t);if(J.d.length>50)J.d.shift();
+    const cepat=Math.min(...J.d),telat=J.d.map(d=>d-cepat).sort((a,b)=>a-b)[Math.floor((J.d.length-1)*.96)];
+    J.target=cepat+Math.max(210,Math.min(750,telat+170));
+    const v=String(p.rp||'').split(' ').map(Number);
+    const s={t:p.t,a:[+p.x,+p.y,+p.z,+p.f],r:p.r,v:v.length===4&&v.every(isFinite)?v:null};
+    const lalu=J.buf[J.buf.length-1];
+    // habis diam lama: jangan meluncur pelan dari posisi lama
+    if(lalu&&s.t-lalu.t>400)J.buf.push(Object.assign({},lalu,{t:s.t-110}));
+    J.buf.push(s);if(J.buf.length>24)J.buf.splice(0,J.buf.length-24);
+  }
+  const campur=(a,b,k)=>{
+    if(Math.hypot(b[0]-a[0],b[2]-a[2])>6)return b;
+    return[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k,a[3]+Math.atan2(Math.sin(b[3]-a[3]),Math.cos(b[3]-a[3]))*k];
+  };
+  function contoh(id){
+    const J=jejak.get(id);if(!J||!J.buf.length)return null;
+    const kini=performance.now();
+    if(J.off===null){J.off=J.target;J.jam=kini}
+    // jam putar digeser pelan-pelan supaya laju tidak berubah mendadak
+    const lewat=Math.min(100,kini-J.jam);J.jam=kini;
+    J.off+=Math.max(-lewat*.06,Math.min(lewat*.3,J.target-J.off));
+    const b=J.buf,T=kini-J.off;
+    let i=b.length-1;while(i>0&&b[i].t>T)i--;
+    const x=b[i],y=b[i+1];
+    if(!y||T<=x.t)return{a:x.a,r:x.r,v:x.v};
+    const k=Math.min(1,(T-x.t)/Math.max(1,y.t-x.t));
+    return{a:campur(x.a,y.a,k),r:y.r,v:x.v&&y.v&&x.r===y.r?campur(x.v,y.v,k):y.v};
+  }
   function mulai(){
     if(!NET.aktif)return;
-    jalan=true;lama='';kirimT=rosterT=daftarT=0;tonton=null;belum=0;kumpul=null;bolehKena=false;
+    jalan=true;lama={};kirimT=rosterT=daftarT=0;tonton=null;belum=0;kumpul=null;bolehKena=false;
     el('jjOnBar').hidden=false;el('jjOnKode').textContent=NET.kode;
     const s=+NET.saya.kursi.slice(1);c.P.x+=((s%4)-1.5)*.55;c.P.z+=1.4+Math.floor(s/4)*.8;
     el('jjOnPanel').hidden=el('jjOnWatch').hidden=el('jjOnFoto').hidden=el('jjOnShot').hidden=true;el('jjOnFeed').textContent='';
@@ -11014,7 +11584,7 @@ const ONLINE=(()=>{
     const dulu=jalan;jalan=false;
     if(dulu||NET.di)NET.keluar();
     if(!c)return;
-    orang.forEach(buang);orang.clear();
+    orang.forEach(buang);orang.clear();jejak.clear();
     boneka.forEach(b=>hapusChar(b));boneka.clear();
     benda.forEach(m=>hapusBenda(m));benda.clear();
     bangku.forEach(n=>c.npcs().push(n));bangku=[];
@@ -11037,7 +11607,8 @@ const ONLINE=(()=>{
     r.legs.forEach((l,i)=>{l.rotation.x=g[3+i*3]/100;l.rotation.z=g[4+i*3]/100;l.position.y=g[5+i*3]});
     r.arms.forEach((a,i)=>{const o=9+i*6;a.w=r.w;c.setArm(a,V(g[o],g[o+1],g[o+2]),V(g[o+3],g[o+4],g[o+5]))});
   }
-  const buatChar=nama=>c.makeChar(nama,false)||c.makeChar(c.names()[0],false);
+  // badan teman digabung jadi sedikit bagian (lengan dan kaki tetap bisa bergerak) supaya ringan
+  const buatChar=nama=>c.makeChar(nama,true,true)||c.makeChar(c.names()[0],true,true);
   function raket(b,pakai){
     if(pakai&&!b.raket){const a=b.r.arms.find(a=>a.s<0);b.raket=BULU.raketBaru('#2f5fc0');a.hand.parent.add(b.raket)}
     else if(!pakai&&b.raket){b.raket.parent.remove(b.raket);b.raket=null}
@@ -11055,14 +11626,14 @@ const ONLINE=(()=>{
   }
   function datang(p){
     const ch=buatChar(p.c);if(!ch)return null;
-    const o=Object.assign(ch,{uid:p.uid,j:{},kunci:false,char:p.c,x:p.x||0,y:p.y||0,z:p.z||0,f:p.f||0,tag:null,ucap:'',ucapT:0,a:'',baru:true,ufo:null,raket:null});
+    const o=Object.assign(ch,{uid:p.uid,j:{},aktor:[],props:[],kunci:false,char:p.c,x:p.x||0,y:p.y||0,z:p.z||0,f:p.f||0,tag:null,ucap:'',ucapT:0,a:'',baru:true,ufo:null,raket:null});
     orang.set(p.uid,o);return o;
   }
   function urai(teks){try{const v=JSON.parse(teks||'[]');return Array.isArray(v)?v:[]}catch(_){return[]}}
   function uraiObj(teks){try{const v=JSON.parse(teks||'{}');return v&&typeof v==='object'?v:{}}catch(_){return{}}}
   function segarkan(daftar){
     const ada=new Set(daftar.map(p=>p.uid));
-    orang.forEach((o,id)=>{if(!ada.has(id)){if(tonton===id)selesaiNonton();umpan(`👋 ${o.label||o.char} keluar`);buang(o);orang.delete(id)}});
+    orang.forEach((o,id)=>{if(!ada.has(id)){if(tonton===id)selesaiNonton();umpan(`👋 ${o.label||o.char} keluar`);buang(o);orang.delete(id);jejak.delete(id)}});
     daftar.forEach(p=>{
       let o=orang.get(p.uid);
       if(o&&o.char!==p.c){buang(o);orang.delete(p.uid);o=null}
@@ -11071,10 +11642,13 @@ const ONLINE=(()=>{
       if(!o)o=datang(p);
       if(!o)return;
       const a=String(p.a||'');
-      Object.assign(o,{tx:+p.x,ty:+p.y,tz:+p.z,tf:+p.f,g:p.g,vis:p.v!==0,nick:String(p.n),kb:!!p.kb,naik:p.r,pos:p.rp,aktor:p.ak,props:p.pr,diUfo:!!p.u,pegang:!!p.ry,skor:String(p.sc||''),j:uraiObj(p.j),kursi:+String(p.s).slice(1)});
+      Object.assign(o,{tx:+p.x,ty:+p.y,tz:+p.z,tf:+p.f,g:p.g,vis:p.v!==0,nick:String(p.n),kb:!!p.kb,naik:p.r,pos:p.rp,diUfo:!!p.u,pegang:!!p.ry,gm:p.gm||'',gi:p.gi||'',skor:String(p.sc||''),kursi:+String(p.s).slice(1)});
+      if(p.ak!==o.akS){o.akS=p.ak;o.aktor=urai(p.ak)}
+      if(p.pr!==o.prS){o.prS=p.pr;o.props=urai(p.pr)}
+      if(p.j!==o.jS){o.jS=p.j;o.j=uraiObj(p.j)}
       o.label=`${p.c} · ${o.nick}`;
       if(masukBaru)umpan(`🙌 ${o.label} masuk`);
-      if(a!==o.a){o.a=a;const k=KEGIATAN[a];if(k&&!o.baru){umpan(`🔴 ${o.label} mulai ${k[0]} ${k[1]}`);SUARA.play('menang');AJAK.kabar(o,k[0],k[1])}}
+      if(a!==o.a){o.a=a;const k=KEGIATAN[a];if(k&&!o.baru&&!BARENG.satu(p.uid)){umpan(`🔴 ${o.label} mulai ${k[0]} ${k[1]}`);SUARA.play('menang');AJAK.kabar(o,k[0],k[1])}}
       o.baru=false;
     });
   }
@@ -11083,9 +11657,8 @@ const ONLINE=(()=>{
     orang.forEach(o=>{
       if(o.tx===undefined)return;
       if(o.kunci){const p=o.holder.position;o.x=p.x;o.y=p.y;o.z=p.z;o.holder.visible=true;raket(o,false);label(o,o.label,o.ucapT>0?o.ucap:'',true,v,w,h);if(o.ucapT>0)o.ucapT-=dt;return}
-      const jauh=Math.hypot(o.tx-o.x,o.tz-o.z)>6,k=jauh?1:Math.min(1,dt*11);
-      o.x+=(o.tx-o.x)*k;o.y+=(o.ty-o.y)*k;o.z+=(o.tz-o.z)*k;
-      o.f+=Math.atan2(Math.sin(o.tf-o.f),Math.cos(o.tf-o.f))*k;
+      const S=contoh(o.uid);
+      if(S){[o.x,o.y,o.z,o.f]=S.a}else{o.x=o.tx;o.y=o.ty;o.z=o.tz;o.f=o.tf}
       const k_=AJAK.tempatPenumpang(o);if(k_){o.x=k_.x;o.y=k_.y;o.z=k_.z;o.f=k_.f}
       o.holder.position.set(o.x,o.y,o.z);o.holder.rotation.y=o.f;
       if(o.g&&o.g!==o.gTerpasang){pasang(o.r,o.g);o.gTerpasang=o.g}
@@ -11114,8 +11687,8 @@ const ONLINE=(()=>{
   function gerakBoneka(dt){
     const perlu=new Set(),sembunyi=new Set(),w=c.kanvas().clientWidth,h=c.kanvas().clientHeight,v=V(0,0,0);
     orang.forEach(o=>{
-      if(AJAK.lawan===o.uid)return;       // lawan duelku: penontonnya sudah ada di duniaku sendiri
-      urai(o.aktor).forEach(a=>{
+      if(AJAK.lawan===o.uid||BARENG.satu(o.uid))return;       // lawan duelku: penontonnya sudah ada di duniaku sendiri
+      o.aktor.forEach(a=>{
         const [nama,x,y,z,f,g]=a,key=o.uid+'|'+nama;
         if(typeof nama!=='string'||![x,y,z,f].every(isFinite))return;
         let b=boneka.get(key);
@@ -11152,8 +11725,8 @@ const ONLINE=(()=>{
   function gerakBenda(dt){
     const perlu=new Set();
     orang.forEach(o=>{
-      if(AJAK.lawan===o.uid)return;
-      urai(o.props).forEach((p,i)=>{
+      if(AJAK.lawan===o.uid||BARENG.satu(o.uid))return;
+      o.props.forEach((p,i)=>{
         const [j,x,y,z]=p;if(!['kok','voli','basket','layang'].includes(j)||![x,y,z].every(isFinite))return;
         const key=o.uid+'|'+j+i;let m=benda.get(key);
         if(!m){m=bentuk(j);m.position.set(x,y,z);c.scene.add(m);benda.set(key,m)}
@@ -11170,15 +11743,16 @@ const ONLINE=(()=>{
     benda.forEach((m,key)=>{if(!perlu.has(key)){hapusBenda(m);benda.delete(key)}});
   }
   /* motor dan truk yang dikendarai orang lain */
-  function gerakKendaraan(dt){
+  function gerakKendaraan(){
     const dipakai=new Map();
-    orang.forEach(o=>{const v=c.world.vehicles[o.naik];if(v&&o.pos)dipakai.set(v,o)});
+    orang.forEach(o=>{const v=c.world.vehicles[o.naik];if(v)dipakai.set(v,o)});
     dipakai.forEach((o,v)=>{
       if(c.P.ride===v)return;
-      const [x,y,z,f]=String(o.pos).split(' ').map(Number);if(![x,y,z,f].every(isFinite))return;
+      const S=contoh(o.uid);if(!S||!S.v||c.world.vehicles[S.r]!==v)return;
+      const [x,y,z,f]=S.v;
       v.ol=o.uid;kendaraan.set(v,1);
-      const k=Math.hypot(x-v.x,z-v.z)>6?1:Math.min(1,dt*11);
-      v.x+=(x-v.x)*k;v.y=(v.y||0)+(y-(v.y||0))*k;v.z+=(z-v.z)*k;v.face+=Math.atan2(Math.sin(f-v.face),Math.cos(f-v.face))*k;DUNIA.place(v);
+      if(v.x===x&&v.z===z&&v.face===f&&v.y===y)return;
+      Object.assign(v,{x,y,z,face:f});DUNIA.place(v);
     });
     kendaraan.forEach((_,v)=>{if(!dipakai.has(v)){delete v.ol;kendaraan.delete(v)}});
   }
@@ -11219,16 +11793,22 @@ const ONLINE=(()=>{
   }
   function keadaan(){
     const me=c.me(),P=c.P,h=me.holder,[a,sc]=kegiatan(),v=P.ride;
-    return{x:r2(h.position.x),y:r2(h.position.y),z:r2(h.position.z),f:r2(h.rotation.y),v:(h.visible||DART.active)?1:0,g:rekam(me.r),
+    // kalau cuma menumpang permainan teman, kegiatannya sudah disiarkan tuan rumah
+    const tamu=BARENG.tamu;
+    return{gm:BARENG.gm(),gi:BARENG.gi(),x:r2(h.position.x),y:r2(h.position.y),z:r2(h.position.z),f:r2(h.rotation.y),v:(h.visible||DART.active)?1:0,g:rekam(me.r),
       r:v?c.world.vehicles.indexOf(v):-1,rp:v?[v.x,v.y||0,v.z,v.face].map(r2).join(' '):'',
-      a,sc,j:AJAK.data(),ak:aktor(),pr:barang(),u:!!WARGA.flying,ry:!!BULU.active,kb:bolehKena};
+      a:tamu?'':a,sc:tamu?'':sc,j:AJAK.data(),ak:tamu?'':aktor(),pr:tamu?'':barang(),u:!!WARGA.flying,ry:!!BULU.active,kb:bolehKena};
   }
   function kirim(dt){
     const kini=Date.now();
-    if(kini-kirimT<130||!c.me())return;
+    if(kini-kirimT<100||!c.me())return;
     kirimT=kini;
-    const s=keadaan(),teks=JSON.stringify(s);
-    if(teks!==lama){lama=teks;NET.kirim(s)}
+    const s=keadaan(),ubah={};let ada=false;
+    for(const k in s)if(s[k]!==lama[k]){ubah[k]=s[k];ada=true}
+    if(!ada)return;
+    lama=s;
+    // posisi selalu disertai jam pengirim untuk memutar ulang gerakan
+    NET.kirim(Object.assign(ubah,{x:s.x,y:s.y,z:s.z,f:s.f,r:s.r,rp:s.rp,t:Math.round(performance.now())}));
   }
 
   /* ---------- pukul & tabrak ke sesama pemain ---------- */
@@ -11254,7 +11834,7 @@ const ONLINE=(()=>{
   function selesaiNonton(){tonton=null;el('jjOnWatch').hidden=true}
   function pusatNonton(o){
     if(o.a==='bulu')return[G1.LAP.x,0,G1.LAP.z,10,5.5,0];
-    if(o.a==='voli'){const p=urai(o.props)[0];return[o.x*.3+(p?p[1]:o.x)*.7,0,o.z*.5+(p?p[3]:o.z)*.5,12,7,null]}
+    if(o.a==='voli'){const p=o.props[0];return[o.x*.3+(p?p[1]:o.x)*.7,0,o.z*.5+(p?p[3]:o.z)*.5,12,7,null]}
     if(o.a==='basket')return[o.x,o.y,o.z,8,4.5,null];
     return[o.x,o.y,o.z,5.5,3,null];
   }
@@ -11311,13 +11891,13 @@ const ONLINE=(()=>{
     isi.textContent='';
     if(tab==='orang'){
       const aku=buat('div','jjon-org');aku.appendChild(buat('b','',`⭐ ${NET.saya?NET.saya.nama:''} · ${nick} (kamu)`));
-      aku.appendChild(tombol(bolehKena?'💥 Boleh dipukul/ditabrak: YA':'🙅 Boleh dipukul/ditabrak: TIDAK',()=>{bolehKena=!bolehKena;lama='';gambarPanel()},bolehKena?'small warn':'small'));
+      aku.appendChild(tombol(bolehKena?'💥 Boleh dipukul/ditabrak: YA':'🙅 Boleh dipukul/ditabrak: TIDAK',()=>{bolehKena=!bolehKena;lama={};gambarPanel()},bolehKena?'small warn':'small'));
       isi.appendChild(aku);
       orang.forEach(o=>{
         const d=buat('div','jjon-org'),k=KEGIATAN[o.a];
         d.appendChild(buat('b','',o.label));
         d.appendChild(buat('small','',k?`🔴 ${k[0]} ${k[1]}${o.skor?' · '+o.skor:''}`:`📍 ${DUNIA.areaName(o.x,o.z)}`));
-        const r=buat('div','jjrow');r.appendChild(tombol('🎮 Ajak',()=>AJAK.menuAjak(o.uid),'small warn'));r.appendChild(tombol('👀 Nonton',()=>nonton(o.uid)));r.appendChild(tombol('🧭 Datangi',()=>datangi(o.uid)));d.appendChild(r);
+        const r=buat('div','jjrow');r.appendChild(tombol('👀 Nonton',()=>nonton(o.uid)));r.appendChild(tombol('🧭 Datangi',()=>datangi(o.uid)));d.appendChild(r);
         isi.appendChild(d);
       });
       if(!orang.size)isi.appendChild(buat('p','jjon-kosong',`Belum ada yang lain. Ajak teman, kode ruang: ${NET.kode}`));
@@ -11396,14 +11976,15 @@ const ONLINE=(()=>{
   const tutupFoto=()=>{el('jjOnShot').hidden=true};
 
   /* ---------- tiap gambar ---------- */
+  const awal=()=>{if(jalan)gerakKendaraan()};
   function step(dt){
     if(!jalan)return;
     if(tonton&&c.bergerak())selesaiNonton();
     const daftar=NET.pemain();segarkan(daftar);
     rosterT-=dt;if(rosterT<=0){rosterT=.4;roster()}
-    gerakKendaraan(dt);gerakOrang(dt);gerakBoneka(dt);gerakBenda(dt);
+    gerakOrang(dt);gerakBoneka(dt);gerakBenda(dt);
     if(ucapT>0){ucapT-=dt;if(ucapT<=0){ucap='';c.mine('')}}
-    serang(dt);stepFoto();AJAK.step();kirim(dt);
+    serang(dt);stepFoto();AJAK.step();BARENG.step();kirim(dt);
     if(tonton)barNonton();
     daftarT-=dt;
     if(daftarT<=0){
@@ -11431,25 +12012,35 @@ const ONLINE=(()=>{
     for(const g of [0,2.6,-2.6,5.2,-5.2,3.9,-3.9,1.3,-1.3])if(terisi.every(z=>Math.abs(z-(-21+g))>1.1))return g;
     return 0;
   }
-  return{create,form,acak,geserLayang,masukRuang,tandai,siapkan,batal,mulai,stop,step,camera,cameraFoto,fokus,map,sesudahGambar,dipakaiOleh,
+  return{create,awal,form,acak,geserLayang,masukRuang,tandai,siapkan,batal,mulai,stop,step,camera,cameraFoto,fokus,map,sesudahGambar,dipakaiOleh,
     buka,tutup,kirimTeks,nonton,selesaiNonton,datangi,ajakFoto,ikutFoto,tutupFoto,
     get aktif(){return jalan},get orang(){return orang},get boneka(){return boneka},get benda(){return benda},get chat(){return chat},get buku(){return buku},get menonton(){return tonton},
-    setKena:v=>{bolehKena=v;lama=''}};
+    setKena:v=>{bolehKena=v;lama={}}};
 })();
 /* ================= TAHAP 2 (bagian 1): ajakan, bonceng/ikut truk, duel layangan & lari antar pemain ================= */
 const AJAK=(()=>{
   // semua pesan dititipkan di data pemain sendiri (kolom j), jadi aturan database tidak berubah
   let c=null,ajakanKu=null,jawab=null,naik=null,turunkan=null,duel=null,kartu=null,sudah=new Set(),nomor=Date.now()%1000000,aksiKunci='',cek=0;
   const el=id=>document.getElementById(id);
-  const MAIN={layang:['🪁','main layangan bareng'],duelLayang:['⚔️','duel layangan'],duelLari:['🏁','duel lari'],naik:['🛵','naik']};
+  const MAIN={duelDart:['🎯','duel dart'],duelLayang:['⚔️','duel layangan'],duelLari:['🏁','duel lari'],naik:['🛵','naik'],layang:['🪁','main layangan bareng']};
   const KURSI={motor:1,truk:2};
   const baru=()=>++nomor;
   const orang=id=>ONLINE.orang.get(id);
   const aku=()=>NET.uid;
 
+  const atas=(x,y,z)=>y>1&&x>-28.2&&x<-10.3&&z>-32&&z<-10.8;   // atap penampungan: dart & layangan
+  const TEMPAT={layang:atas,duelDart:atas,duelLayang:atas,duelLari:(x,y,z)=>LOMBA.dekat(x,y,z)};
+  const diTempat=(o,g)=>o.holder.visible&&!o.a&&!o.j.n&&o.naik<0&&TEMPAT[g](o.x,o.y,o.z);
   function create(ctx){c=ctx}
+  // tambahan di menu permainan: hanya teman yang sedang berdiri di tempat itu
+  function menuTempat(g,at,label='👥 Lawan teman'){
+    if(!ONLINE.aktif)return[];
+    const ada=[...ONLINE.orang.values()].filter(o=>diTempat(o,g));
+    if(!ada.length)return[[`${label} · belum ada teman di sini`,()=>{},true]];
+    return[[`${label} (${ada.length} ada di sini)`,()=>WARGA.panel(`👥 ${MAIN[g][1]} · pilih teman`,ada.map(o=>[o.label,()=>{WARGA.close();ajak(o.uid,g)}]),at,4)]];
+  }
   function reset(){
-    selesaiDuel();if(naik)turun(true);
+    BARENG.reset();selesaiDuel();if(naik)turun(true);
     ajakanKu=jawab=turunkan=null;kartu=null;sudah.clear();aksiKunci='';
     ['jjAjak','jjOnAct'].forEach(i=>{const e=el(i);if(e){e.hidden=true;e.textContent=''}});
   }
@@ -11462,6 +12053,7 @@ const AJAK=(()=>{
     if(turunkan)o.t=[turunkan.id,turunkan.to];
     if(duel)o.d=[duel.id,duel.lawan,duel.tangan,duel.waktu];
     if(c.P.ride)o.k=c.riders().length;
+    BARENG.data(o);
     return Object.keys(o).length?JSON.stringify(o):'';
   }
 
@@ -11474,13 +12066,13 @@ const AJAK=(()=>{
     k.appendChild(baris);k.hidden=false;kartu={sampai:Date.now()+lama,tanda};
   }
   function tutup(){kartu=null;el('jjAjak').hidden=true}
-  const sibuk=()=>SINE.active||DART.active||BASKET.active||VOLI.active||BULU.active||KARTU.active||LOMBA.active||ADU.active||!!c.P.kite||TANDON.active||!!BOR.stage||!!c.P.climb||!!c.P.roof||WARGA.flying||!!c.P.delman||CUCI.busy||TANDON.busy;
+  const sibuk=()=>BARENG.sibuk||SINE.active||DART.active||BASKET.active||VOLI.active||BULU.active||KARTU.active||LOMBA.active||ADU.active||!!c.P.kite||TANDON.active||!!BOR.stage||!!c.P.climb||!!c.P.roof||WARGA.flying||!!c.P.delman||CUCI.busy||TANDON.busy;
 
   // pemberitahuan kalau ada yang mulai bermain
   function kabar(o,icon,nama){
     if(sibuk()||(kartu&&kartu.tanda!=='kabar')||(duel&&duel.lawan===o.uid))return;
     const tombol=[['👀 Nonton',()=>ONLINE.nonton(o.uid)],['🧭 Datangi',()=>ONLINE.datangi(o.uid)],['✕',null,'small warn']];
-    if(o.a==='layang')tombol.unshift(['🙋 Ikut',()=>ikutLayang()]);
+    if(o.a==='layang'&&atas(c.P.x,c.P.y,c.P.z))tombol.unshift(['🙋 Ikut',()=>ikutLayang()]);
     tampil(`${icon} ${o.label} mulai ${nama}`,tombol,12000,'kabar');
   }
 
@@ -11493,14 +12085,10 @@ const AJAK=(()=>{
     ajakanKu={id:baru(),g,to:id,sampai:Date.now()+20000};
     c.flash(`📨 Ajakan dikirim ke ${o.label}…`);
   }
-  function menuAjak(id){
-    const o=orang(id);if(!o)return;
-    const daftar=c.P.ride?[['🛵 Ajak naik',()=>ajak(id,'naik')]]:[['⚔️ Duel layangan',()=>ajak(id,'duelLayang')],['🏁 Duel lari',()=>ajak(id,'duelLari')],['🪁 Layangan bareng',()=>ajak(id,'layang')]];
-    ONLINE.tutup();
-    tampil(`🎮 Ajak ${o.label}`,[...daftar,['✕',null,'small warn']],20000,'menu');
-  }
   function terima(o,a){
     const [id,g]=a;
+    if(duel&&duel.lawan===o.uid&&selesai())selesaiDuel();
+    if(g!=='naik'&&!TEMPAT[g](c.P.x,c.P.y,c.P.z)){c.flash('Kamu sudah pindah dari tempatnya');jawab={id,to:o.uid,ya:0};return}
     if(sibuk()||c.P.ride||naik){c.flash('Selesaikan dulu yang sedang kamu lakukan');jawab={id,to:o.uid,ya:0};return}
     jawab={id,to:o.uid,ya:1};
     if(g==='naik')ikutNaik(o.uid);
@@ -11575,16 +12163,17 @@ const AJAK=(()=>{
   function mulaiDuel(o,id,g,penantang){
     selesaiDuel();tutup();ONLINE.selesaiNonton();ONLINE.tutup();c.berdiri();c.hentikan();PETA.batal(true);
     duel={id,g,lawan:o.uid,nama:o.char,tangan:'',waktu:0,penantang,sejak:Date.now(),selesaiPada:0};
-    const ok=g==='duelLari'?LOMBA.beginOnline(o.char,!penantang):c.duelLayang(o);
+    const ok=g==='duelLari'?LOMBA.beginOnline(o.char,!penantang):g==='duelDart'?DART.beginOnline({name:o.char,daring:true,holder:o.holder,r:o.r,talk:0,say:''},!penantang):c.duelLayang(o);
     if(!ok){c.flash('Duel tidak bisa dimulai');duel=null;return}
-    if(g==='duelLayang')o.kunci=true;
+    if(g!=='duelLari')o.kunci=true;
   }
   function selesaiDuel(){
     if(!duel)return;
     const d=duel,o=orang(d.lawan);duel=null;
     if(o){o.kunci=false;o.gTerpasang=''}
-    if(d.g==='duelLari')LOMBA.stop();else ADU.stop();
+    if(d.g==='duelLari')LOMBA.stop();else if(d.g==='duelDart')DART.stop();else ADU.stop();
   }
+  const selesai=()=>!!duel&&(duel.g==='duelLari'?LOMBA.stage==='selesai':duel.g==='duelDart'?DART.state==='selesai':ADU.state==='putus'||ADU.state==='selesai');
   // data duel milik lawan (hanya kalau duelnya sama)
   function milikLawan(){
     const o=duel&&orang(duel.lawan),d=o&&o.j.d;
@@ -11597,11 +12186,11 @@ const AJAK=(()=>{
   function duelLagi(){if(!duel)return;const id=duel.lawan,g=duel.g;selesaiDuel();setTimeout(()=>{if(ONLINE.aktif)ajak(id,g)},300)}
   function stepDuel(){
     if(!duel)return;
-    const jalan=duel.g==='duelLari'?LOMBA.active:ADU.active;
+    const jalan=duel.g==='duelLari'?LOMBA.active:duel.g==='duelDart'?DART.active:ADU.active;
     if(!jalan){const o=orang(duel.lawan);if(o){o.kunci=false;o.gTerpasang=''}duel=null;return}
     const o=orang(duel.lawan),d=milikLawan();
     if(d)duel.pernah=true;
-    const beres=duel.g==='duelLari'?LOMBA.stage==='selesai':ADU.state==='putus'||ADU.state==='selesai';
+    const beres=selesai();
     if(!beres&&(!o||(duel.pernah&&!d)||(!duel.pernah&&Date.now()-duel.sejak>12000))){
       const nama=duel.nama;selesaiDuel();c.flash(`${nama} berhenti dari duel`);return;
     }
@@ -11630,7 +12219,6 @@ const AJAK=(()=>{
         let sopir=null,sd=3.8;
         ONLINE.orang.forEach(o=>{const v=c.world.vehicles[o.naik];if(!v)return;const d=Math.hypot(v.x-P.x,v.z-P.z)-(v.type==='truk'?1.8:0);if(d<sd&&adaKursi(o)){sopir=o;sd=d}});
         if(sopir)out.push([c.world.vehicles[sopir.naik].type==='truk'?`🚚 Ikut truk ${sopir.char}`:`🛵 Bonceng ${sopir.char}`,()=>ikutNaik(sopir.uid)]);
-        else if(dekat&&dekat.naik<0)out.push([`🎮 Ajak ${dekat.char} main`,()=>menuAjak(dekat.uid)]);
       }
     }
     const kunci=out.map(a=>a[0]).join('|'),bar=el('jjOnAct');
@@ -11675,8 +12263,165 @@ const AJAK=(()=>{
     stepDuel();
     if(kini-cek>200){cek=kini;aksi()}
   }
-  return{create,reset,data,tempatPenumpang,penumpangSaya,step,player,ajak,menuAjak,kabar,ikutNaik,turun,terima,tanganLawan,pilih,xLawan,sampai,duelLagi,
+  return{create,menuTempat,reset,data,tempatPenumpang,penumpangSaya,step,player,ajak,kabar,ikutNaik,turun,terima,tanganLawan,pilih,xLawan,sampai,duelLagi,
     get naik(){return naik},get jenis(){const o=naik&&orang(naik.h),v=o&&c.world.vehicles[o.naik];return v?v.type:''},get duel(){return duel},get lawan(){return duel?duel.lawan:null}};
+})();
+/* ================= MAIN BARENG: ruang tunggu dan sinkron permainan (kartu, badminton, voli, basket) =================
+   Pengajak (tuan rumah) menjalankan permainannya; teman hanya mengirim tombol/posisi dan menampilkan keadaan yang dikirim balik. */
+const BARENG=(()=>{
+  let c,s=null,t=null,antre=[],nomor=0,gambar={},kunci=[],tampilKunci='',tolak=new Set(),kartuUndang='';
+  const el=id=>document.getElementById(id);
+  const aku=()=>NET.uid;
+  const orang=id=>ONLINE.orang.get(id);
+  const urai=x=>{try{return JSON.parse(x||'null')}catch(_){return null}};
+  const GAME={
+    kartu:{ikon:'🃏',nama:'main kartu',maks:()=>3,mod:()=>KARTU,di:(x,y,z,v)=>KARTU.diMeja(x,y,z)===v.meja},
+    bulu:{ikon:'🏸',nama:'badminton ganda',maks:()=>1,mod:()=>BULU,di:(x,y,z)=>BULU.diTempat(x,y,z),badan:true},
+    voli:{ikon:'🏐',nama:'voli',maks:v=>v.n-1,mod:()=>VOLI,di:(x,y,z)=>VOLI.diTempat(x,y,z),badan:true},
+    basket:{ikon:'🏀',nama:'basket 3 on 3',maks:()=>2,mod:()=>BASKET,di:(x,y,z)=>BASKET.diTempat(x,y,z),badan:true}};
+
+  function create(ctx){c=ctx}
+  const badan=uid=>{const o=orang(uid);return o&&{uid,nama:o.char,badan:{name:o.char,daring:true,holder:o.holder,r:o.r,talk:0,say:'',x:o.x,y:o.y,z:o.z}}};
+  const diSini=(g,v)=>[...ONLINE.orang.values()].filter(o=>o.holder.visible&&!o.a&&!o.j.n&&o.naik<0&&!o.j.s&&GAME[g].di(o.x,o.y,o.z,v));
+  const kunciBadan=(uid,ya)=>{const o=orang(uid);if(!o)return;o.kunci=ya;if(!ya){o.gTerpasang='';o.holder.visible=true}else if(!kunci.includes(uid))kunci.push(uid)};
+  const lepas=()=>{kunci.forEach(id=>kunciBadan(id,false));kunci=[]};
+
+  /* ---------- tambahan di menu tiap permainan ---------- */
+  function menu(g,v,at,label='👥 Main bareng teman'){
+    if(!ONLINE.aktif)return[];
+    const n=diSini(g,v).length;
+    return[[n?`${label} (${n} ada di sini)`:`${label} · belum ada teman di sini`,()=>{WARGA.close();buka(g,v)},!n]];
+  }
+  function buka(g,v){
+    if(s||t){c.flash('Selesaikan dulu permainan bareng yang sekarang');return}
+    const ada=diSini(g,v);if(!ada.length){c.flash('Belum ada teman di sini');return}
+    s={id:Date.now()%1e8+(nomor++),g,v,undang:ada.map(o=>o.uid),ikut:[],main:false,bot:g==='kartu'?1:0,sejak:Date.now(),terakhir:{}};
+    SUARA.play('klik');
+  }
+  function mulai(){
+    if(!s||s.main||!s.ikut.length)return;
+    const teman=s.ikut.map(badan).filter(Boolean);if(!teman.length)return;
+    const M=GAME[s.g];
+    if(M.badan){ONLINE.selesaiNonton();teman.forEach(p=>kunciBadan(p.uid,true))}
+    ONLINE.tutup();c.berdiri();c.hentikan();
+    s.ikut=teman.map(p=>p.uid);s.main=true;
+    M.mod().mulaiBareng(s.v,teman,Math.min(s.bot,M.maks(s.v)-teman.length));
+    if(!M.mod().active){c.flash('Permainan tidak bisa dimulai');batal()}
+  }
+  function batal(){if(!s)return;const m=GAME[s.g].mod(),main=s.main;s=null;if(main&&m.active)m.stop();lepas()}
+  function keluar(){
+    if(!t)return;
+    const m=GAME[t.g].mod(),main=t.main;tolak.add(t.host+':'+t.id);t=null;antre=[];if(main&&m.active)m.stop();lepas();
+  }
+  // dipanggil permainan saat dihentikan dari tombolnya sendiri
+  function selesai(g){
+    if(s&&s.main&&s.g===g){s=null;lepas()}
+    else if(t&&t.main&&t.g===g){tolak.add(t.host+':'+t.id);t=null;antre=[];lepas()}
+  }
+  // teman mengirim tombol ke tuan rumah
+  function kirim(k,d){if(!t)return;antre.push([++nomor,k,d===undefined?0:d]);if(antre.length>8)antre.shift()}
+
+  /* ---------- yang ditumpangkan ke data pemain ---------- */
+  function data(o){
+    if(s)o.s=[s.id,s.g,s.v,s.undang,s.ikut,s.main?1:0];
+    if(t)o.m=[t.id,t.host];
+  }
+  const gm=()=>s&&s.main?JSON.stringify({i:s.id,d:GAME[s.g].mod().foto()}):'';
+  const gi=()=>t&&t.main?JSON.stringify({i:t.id,q:antre,p:GAME[t.g].mod().posisi?GAME[t.g].mod().posisi():0}):'';
+
+  /* ---------- kartu ruang tunggu ---------- */
+  function ruang(judul,tombol,kunci_){
+    const k=el('jjSesi');
+    if(!judul){k.hidden=true;tampilKunci='';return}
+    k.hidden=false;if(kunci_===tampilKunci)return;tampilKunci=kunci_;
+    k.textContent='';const b=document.createElement('b');b.textContent=judul;k.appendChild(b);
+    const baris=document.createElement('div');baris.className='jjrow';
+    tombol.forEach(([teks,fn,kelas,mati])=>{const x=document.createElement('button');x.type='button';x.textContent=teks;x.className=kelas||'small';x.disabled=!!mati;x.onclick=()=>{tampilKunci='';fn()};baris.appendChild(x)});
+    k.appendChild(baris);
+  }
+
+  /* ---------- tiap gambar ---------- */
+  function step(){
+    if(!ONLINE.aktif)return;
+    if(s)stepHost();
+    if(t)stepTamu();else if(!s)cariUndangan();
+    if(!s&&!t&&!kartuUndang)ruang('');
+  }
+  function stepHost(){
+    const M=GAME[s.g],mod=M.mod();
+    // siapa yang menerima
+    ONLINE.orang.forEach(o=>{
+      const gabung=o.j.m&&o.j.m[0]===s.id&&o.j.m[1]===aku();
+      if(!s.main){
+        const ada=s.ikut.includes(o.uid);
+        if(gabung&&!ada&&s.undang.includes(o.uid)&&s.ikut.length<M.maks(s.v)){s.ikut.push(o.uid);SUARA.play('koin')}
+        else if(!gabung&&ada)s.ikut=s.ikut.filter(i=>i!==o.uid);
+      }
+    });
+    if(!s.main){
+      s.ikut=s.ikut.filter(orang);
+      if(Date.now()-s.sejak>90000){batal();c.flash('Ajakan kedaluwarsa');return}
+      const nama=s.ikut.map(i=>orang(i).char).join(', '),sisa=M.maks(s.v)-s.ikut.length;
+      const tombol=[['▶️ Mulai',mulai,'btn btn-go',!s.ikut.length]];
+      if(s.g==='kartu'){const b=Math.min(s.bot,sisa);tombol.push([`🤖 Komputer: ${b}`,()=>{s.bot=b>=sisa?0:b+1},'small'])}
+      tombol.push(['✕ Batal',batal,'small warn']);
+      ruang(`${M.ikon} ${s.v.t} · ${nama?'ikut: '+nama:'menunggu teman menjawab…'}`,tombol,['h',nama,s.bot,sisa].join('|'));
+      return;
+    }
+    ruang('');
+    if(!mod.active){s=null;lepas();return}
+    s.ikut.slice().forEach(id=>{
+      const o=orang(id),ikut=o&&o.j.m&&o.j.m[0]===s.id;
+      if(ikut){s.terakhir[id]=s.terakhir[id]||{n:0,sejak:Date.now()};s.terakhir[id].ada=true}
+      else if(!o||(s.terakhir[id]&&s.terakhir[id].ada)){s.ikut=s.ikut.filter(i=>i!==id);kunciBadan(id,false);mod.keluar(id);if(o)c.flash(`${o.char} keluar dari permainan`);return}
+      if(!o)return;
+      const g=urai(o.gi);if(!g||g.i!==s.id)return;
+      const r=s.terakhir[id]||(s.terakhir[id]={n:0});
+      if(g.p&&mod.gerak)mod.gerak(id,g.p);
+      for(const [n,k,d] of g.q||[])if(n>r.n){r.n=n;mod.masukan(id,k,d)}
+    });
+  }
+  function cariUndangan(){
+    let ketemu=null;
+    ONLINE.orang.forEach(o=>{const a=o.j.s;if(a&&!ketemu&&!a[5]&&GAME[a[1]]&&a[3].includes(aku())&&!tolak.has(o.uid+':'+a[0]))ketemu=o});
+    if(!ketemu){if(kartuUndang){kartuUndang='';ruang('')}return}
+    const a=ketemu.j.s,[id,g,v]=a,M=GAME[g],kunci_=ketemu.uid+':'+id;
+    kartuUndang=kunci_;
+    if(tampilKunci!=='u'+kunci_)SUARA.play('menang');
+    ruang(`${M.ikon} ${ketemu.label} ngajak ${v.t}`,[
+      ['✅ Ikut',()=>{
+        kartuUndang='';
+        if(c.sibuk()||c.P.ride){c.flash('Selesaikan dulu yang sedang kamu lakukan');return}
+        if(!M.di(c.P.x,c.P.y,c.P.z,v)){c.flash('Kamu sudah pindah dari tempatnya');return}
+        t={id,g,v,host:ketemu.uid,main:false,isi:'',sejak:Date.now()};antre=[];
+      },'btn btn-go'],
+      ['Tolak',()=>{kartuUndang='';tolak.add(kunci_);ruang('')},'small warn']],'u'+kunci_);
+    // teks kunci disimpan supaya tombol tidak dibuat ulang tiap gambar
+    tampilKunci='u'+kunci_;
+  }
+  function stepTamu(){
+    const o=orang(t.host),a=o&&o.j.s,M=GAME[t.g],mod=M.mod();
+    if(!a||a[0]!==t.id){const main=t.main;keluar();ruang('');c.flash(main?'Permainan bareng selesai':'Ajakan dibatalkan');return}
+    if(!t.main){
+      if(a[5]&&!a[4].includes(aku())){keluar();ruang('');c.flash('Sudah penuh atau sudah dimulai');return}
+      const f=urai(o.gm);
+      if(!a[5]||!f||f.i!==t.id){ruang(`${M.ikon} Menunggu ${o.char} memulai…`,[['✕ Keluar',()=>{keluar();ruang('')},'small warn']],'t'+t.id);if(Date.now()-t.sejak>100000)keluar();return}
+      ruang('');ONLINE.selesaiNonton();ONLINE.tutup();c.berdiri();c.hentikan();
+      const badanku={};ONLINE.orang.forEach(p=>{const b=badan(p.uid);if(b)badanku[p.uid]=b.badan});
+      t.main=true;t.isi=o.gm;
+      if(M.badan)[t.host,...a[4]].filter(i=>i!==aku()).forEach(i=>kunciBadan(i,true));
+      mod.cermin(t.v,f.d,aku(),badanku,kirim);
+      if(!mod.active){c.flash('Permainan tidak bisa dibuka');keluar()}
+      return;
+    }
+    if(!mod.active){keluar();return}
+    if(o.gm!==t.isi){t.isi=o.gm;const f=urai(o.gm);if(f&&f.i===t.id)mod.terapkan(f.d)}
+  }
+  // pemain yang sedang satu permainan denganku (penontonnya tidak perlu digandakan)
+  const satu=uid=>!!(s&&s.main&&s.ikut.includes(uid))||!!(t&&t.main&&(t.host===uid||(orang(t.host)&&orang(t.host).j.s&&orang(t.host).j.s[4].includes(uid))));
+  function reset(){batal();keluar();s=t=null;antre=[];tolak.clear();kartuUndang='';const k=el('jjSesi');if(k){k.hidden=true;k.textContent=''}tampilKunci=''}
+  return{create,menu,buka,mulai,batal,keluar,selesai,kirim,data,gm,gi,step,satu,reset,
+    get tamu(){return !!(t&&t.main)},get host(){return !!(s&&s.main)},get sesi(){return s},get ikut(){return t},get sibuk(){return !!(s||t)}};
 })();
 /* ================= JELAJAH KANTOR: PERMAINAN ================= */
 const JJ=(()=>{
@@ -12753,13 +13498,14 @@ const JJ=(()=>{
     DART.create(DUNIA.kit,scene,{P,flash,fx,pose,me:()=>me,name:()=>me_name,npcs:()=>npcs,take,give,clearArea,giveArea});
     ADU.create({P,flash,fx,startKite,stopKite,kiteAdd,kiteAddOnline,kiteRemove,canKite,flyers:()=>flyers,npcs:()=>npcs,portrait:()=>el('jjCv').clientWidth<el('jjCv').clientHeight});
     KARTU.create({P,flash,npcs:()=>npcs,name:()=>me_name,data:()=>WARGA.data,save:()=>WARGA.save()});
-    BASKET.create(scene,{kit:DUNIA.kit,world,P,C,joy,keys,flash,fx,pose,walkPose,me:()=>me,npcs:()=>npcs,take,give,clearArea,giveArea,portrait:()=>el('jjCv').clientWidth<el('jjCv').clientHeight});
-    VOLI.create(scene,{kit:DUNIA.kit,world,P,C,joy,keys,flash,fx,pose,walkPose,me:()=>me,npcs:()=>npcs,take,give,clearArea,giveArea,portrait:()=>el('jjCv').clientWidth<el('jjCv').clientHeight});
+    BASKET.create(scene,{name:()=>me_name,kit:DUNIA.kit,world,P,C,joy,keys,flash,fx,pose,walkPose,me:()=>me,npcs:()=>npcs,take,give,clearArea,giveArea,portrait:()=>el('jjCv').clientWidth<el('jjCv').clientHeight});
+    VOLI.create(scene,{name:()=>me_name,kit:DUNIA.kit,world,P,C,joy,keys,flash,fx,pose,walkPose,me:()=>me,npcs:()=>npcs,take,give,clearArea,giveArea,portrait:()=>el('jjCv').clientWidth<el('jjCv').clientHeight});
     SINE.create({P,world,hentikan,name:()=>me_name,me:()=>me,npcs:()=>npcs,take,give,clearArea,giveArea,pose,walkPose,portrait:()=>el('jjCv').clientWidth<el('jjCv').clientHeight});
     PETA.create(scene,{P,C,world,flash,hentikan});
     el('jjMap').addEventListener('click',()=>PETA.buka());
-    BULU.create(scene,{kit:DUNIA.kit,world,P,C,joy,keys,flash,fx,pose,walkPose,me:()=>me,npcs:()=>npcs,take,give,clearArea,giveArea,portrait:()=>el('jjCv').clientWidth<el('jjCv').clientHeight});
+    BULU.create(scene,{name:()=>me_name,kit:DUNIA.kit,world,P,C,joy,keys,flash,fx,pose,walkPose,me:()=>me,npcs:()=>npcs,take,give,clearArea,giveArea,portrait:()=>el('jjCv').clientWidth<el('jjCv').clientHeight});
     LOMBA.create(DUNIA.kit,scene,{P,C,flash,fx,pose,walkPose,full,seatNpc,unseat,me:()=>me,name:()=>me_name,npcs:()=>npcs,vehicles:()=>world.vehicles,portrait:()=>el('jjCv').clientWidth<el('jjCv').clientHeight});
+    BARENG.create({P,flash,hentikan,sibuk:()=>busy(),berdiri:()=>{if(P.sit)standUp()}});
     AJAK.create({P,C,world,flash,wall,pose,hentikan,me:()=>me,riders:()=>riders,berdiri:()=>{if(P.sit)standUp()},
       layang:()=>{if(P.kite)return;Object.assign(P,{x:KITE_X,y:1.5,z:KITE_Z,roof:false});startKite()},
       duelLayang:o=>{
@@ -12816,7 +13562,7 @@ const JJ=(()=>{
     });
     Object.assign(P,{ride:null,v:0,atk:null,stun:0,roof:false,climb:null,kite:null});flyers=[];riders.length=0;drops=[];spraying=false;gateK=0;setGate();gate2K=0;resetVehicles();setGate2();HIDUP.calm(false);HIDUP.reset();LOMBA.reset();stopGames();PETA.batal(true);TUGAS.reset();CHAT.close();mySay='';HEWAN.reset();BOR.reset();WARGA.reset();WARGA.stalls(true);DAGANG.reset();DAGANG.show(true);CUCI.reset();TANDON.reset();P.jump=null;P.uturn=null;ATUR.load();ATUR.close();ATUR.apply();MUSIK.start();AIM.yaw=0;AIM.range=8;P.sit=null;SUARA.reset();seatStart();
     for(const k in keys)delete keys[k];joy.id=null;joy.x=joy.y=0;look.clear();el('jjStick').hidden=true;
-    el('jjWin').hidden=true;el('jjBubbles').innerHTML='';el('jjMap').hidden=false;
+    el('jjWin').hidden=true;el('jjBubbles').innerHTML='';el('jjMap').hidden=true;
     el('jjQuestBox').hidden=!mission;el('jjHintBtn').hidden=false;
     if(mission){
       el('jjGoal').textContent='🔎 Cari: '+mission.target;
@@ -13018,8 +13764,12 @@ const JJ=(()=>{
   }
 
   /* ---------- peta kecil ---------- */
+  let petaAt=0,gambarAt=0;
+  // peta kecil muncul/sembunyi lewat tombol 🗺; ketuk peta kecilnya untuk peta besar
+  function petaKecil(){const cv=el('jjMap');cv.hidden=!cv.hidden;petaAt=0;if(!cv.hidden&&ATUR.show('jjMap'))flash('🗺 Peta kecil ditampilkan lagi')}
   function drawMap(){
     const cv=el('jjMap');if(cv.hidden)return;
+    const kini=performance.now();if(kini-petaAt<150)return;petaAt=kini; // cukup beberapa kali sedetik
     const k=Math.min(devicePixelRatio||1,2),w=cv.clientWidth,h=cv.clientHeight;
     if(!w)return;
     if(cv.width!==Math.round(w*k)){cv.width=Math.round(w*k);cv.height=Math.round(h*k)}
@@ -13039,6 +13789,12 @@ const JJ=(()=>{
 
   function frame(now){
     raf=requestAnimationFrame(frame);
+    // mode hemat: 30 gambar per detik dan resolusi lebih rendah, supaya HP tidak cepat panas
+    const hemat=ATUR.S.grafik==='hemat';
+    if(hemat&&now-gambarAt<29)return;
+    gambarAt=now;
+    const tajam=Math.min(devicePixelRatio||1,hemat?1.25:1.75);
+    if(ren.getPixelRatio()!==tajam)ren.setPixelRatio(tajam);
     const dt=Math.min(.05,(now-last)/1000);last=now;
     // bagian Jl. Argo Boga yang jauh tidak digambar supaya ringan
     world.argo.forEach(c=>{const cx=c.x===undefined?-112:c.x,Q=ONLINE.fokus()||P;c.mesh.visible=Math.hypot(Math.max(0,Math.abs(Q.x-cx)-(c.rx||12)),Math.max(0,Math.abs(Q.z-c.z)-(c.rz||18)))<112});
@@ -13047,6 +13803,7 @@ const JJ=(()=>{
     const size=ren.getSize(new THREE.Vector2());
     if(size.x!==w||size.y!==h){ren.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?70:56;cam.updateProjectionMatrix()}
     if(P.stun>0)P.stun-=dt;
+    ONLINE.awal();
     if(SINE.active)SINE.player();else if(P.tumpang){P.lift=0;P.jump=null;AJAK.player()}else if(P.delman){P.lift=0;P.jump=null;WARGA.rideStep(dt,me,[...npcs,...world.vehicles])}else if(LOMBA.active)LOMBA.player(dt);else if(DART.active)DART.player();else if(BASKET.active)BASKET.player(dt);else if(VOLI.active)VOLI.player(dt);else if(BULU.active)BULU.player(dt);else if(KARTU.active&&!P.sit){P.amp=0}else if(P.sit)sitStep();else if(P.kite)kiteStep(dt);else if(P.climb)climbStep(dt);else if(P.ride)ride(dt);else move(dt);
     WARGA.step(dt,me);DAGANG.step(dt);CUCI.step(dt);TANDON.step(dt);
     HEWAN.step(dt,me);BOR.step(dt,me);LOMBA.step(dt);DART.step(dt);ADU.step(dt);BASKET.step(dt);VOLI.step(dt);BULU.step(dt);SINE.step(dt);PETA.step(dt,busy());gayaStep();CHAT.step();
@@ -13237,7 +13994,7 @@ const JJ=(()=>{
   }
 
   return{still,doTask,task,jump,uturn,horn,sit,seatNpc,unseat,get aim(){return AIM},apelOpen,apelCast,apelFrame,apelSky,apelClose,attack,toggleRide,bonceng,climb,spray,sprayStart,menu,
-    startKite,stopKite,kiteAdd,kiteRemove,kiteMenu:()=>ADU.menu(),dartMenu:()=>DART.menu(),ballMenu:()=>BASKET.menu(),voliMenu:()=>VOLI.menu(),buluMenu:()=>BULU.menu(),cardMenu:()=>KARTU.menu(),get flyers(){return flyers},riders,get passenger(){return riders[0]},get drops(){return drops.length},get spraying(){return spraying},closeMenu,back,setMode,start,exit,hint,toggleMap,freeRoam,again,P,C,
+    startKite,stopKite,kiteAdd,kiteRemove,kiteMenu:()=>ADU.menu(),dartMenu:()=>DART.menu(),ballMenu:()=>BASKET.menu(),voliMenu:()=>VOLI.menu(),buluMenu:()=>BULU.menu(),cardMenu:()=>KARTU.menu(),get flyers(){return flyers},riders,get passenger(){return riders[0]},get drops(){return drops.length},get spraying(){return spraying},closeMenu,back,setMode,start,exit,hint,toggleMap,petaKecil,freeRoam,again,P,C,
     get open(){return open},get npcs(){return npcs},get mission(){return mission},get world(){return world},get info(){return ren&&ren.info.render}};
 })();
 
